@@ -31,6 +31,7 @@
     inputs@{ nixpkgs, ... }:
     let
       system = "x86_64-linux";
+      pkgs = import nixpkgs { inherit system; };
       host = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [
@@ -45,5 +46,6 @@
 
       checks.${system}.default = import ./test { inherit inputs; };
       devShells.${system}.default = import ./devshell.nix { inherit inputs system; };
+      packages.${system}.mautrix-telegram = pkgs.mautrix-telegram.override { withGoolm = true; };
     };
 }
