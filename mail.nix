@@ -18,8 +18,8 @@ in
       mailserver = {
         stateVersion = 3;
         enable = true;
-        localDnsResolver = false;
         lmtpSaveToDetailMailbox = false;
+        assertions.nixpkgsRelease = false;
         fqdn = "idimitrov.dev";
         domains = [
           "idimitrov.dev"
