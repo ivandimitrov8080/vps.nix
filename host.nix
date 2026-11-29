@@ -23,4 +23,8 @@
       unbound.enable = true;
     };
   };
+  services.unbound.settings.server = {
+    local-zone = [ "idimitrov.dev. redirect" ];
+    local-data = [ ''"idimitrov.dev. A 10.0.0.1"'' ];
+  };
 }
