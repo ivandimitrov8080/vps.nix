@@ -118,6 +118,7 @@
             name = "libera.chat";
             port = 6697;
             ssl = true;
+            sasl = true;
             dynamicChannels = {
               enabled = true;
               aliasTemplate = "#irc_$CHANNEL";
