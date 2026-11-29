@@ -55,11 +55,11 @@
     },
     "configuration": {
       "locked": {
-        "lastModified": 1795963248,
-        "narHash": "sha256-ABv+zXpgAoPzDMoWWN1Kx/xCNW76FgJc5pPEF4ZJlv8=",
+        "lastModified": 1795969003,
+        "narHash": "sha256-ewVz6HeoHwftJOxRoSGdFGvItwSxHP97qC17N6kO8DA=",
         "ref": "refs/heads/master",
-        "rev": "3604bd4f3b16c8509f363c720e8daaa61f183397",
-        "revCount": 1510,
+        "rev": "2bf65375d5b4c8e3832d0b4e589a683e577a67c9",
+        "revCount": 1522,
         "type": "git",
         "url": "git://idimitrov.dev/configuration.nix"
       },
@@ -801,11 +801,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795863205,
-        "narHash": "sha256-5zBn7auFUqKek1d2kZbv/I7OFUMGdRhx/7Zrxy69yao=",
+        "lastModified": 1795986879,
+        "narHash": "sha256-Mrtd6kjckYPlodtpW/kBG6mNzIhp8Tqb97sA429u8bs=",
         "ref": "mautrix-refactor",
-        "rev": "ac953f0bfa226fbce0739e5c2d6e29bfc0455e68",
-        "revCount": 1131985,
+        "rev": "394420076e9d4313fa9a403f4387299449f7827e",
+        "revCount": 1132323,
         "type": "git",
         "url": "git://idimitrov.dev/nixpkgs"
       },
@@ -833,11 +833,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1795502373,
-        "narHash": "sha256-CiSQ3/bsP5gXG2SQzOgwhqwl9MkBRhQQqJd3YmpaYL4=",
+        "lastModified": 1795745122,
+        "narHash": "sha256-Gja9/QSid9d+cZFxkfouWo1V75Sm04sSFXQ9ZpwERXs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5b31ff946309736077f0c4ee23bb85d0a0a1c181",
+        "rev": "2ced669bc364aaadc953d5891c0d3edb6f521a00",
         "type": "github"
       },
       "original": {
@@ -1145,11 +1145,11 @@
         "ruby-lxc": "ruby-lxc"
       },
       "locked": {
-        "lastModified": 1795862846,
-        "narHash": "sha256-iTk4nbOK7bm0MBFjKXsQlKlyw5WHbTMHakAMwzzvCSU=",
+        "lastModified": 1795960191,
+        "narHash": "sha256-9tukk9c7s30EJDDbhUnTY/8geUUhWPqscBinnnV1P+o=",
         "owner": "vpsfreecz",
         "repo": "vpsadminos",
-        "rev": "f4e72b9cbea077fce7cc0bd5d060a3d1374c6a6d",
+        "rev": "36f2e581d38ecff760b6319e88159bbae91ba3fc",
         "type": "github"
       },
       "original": {

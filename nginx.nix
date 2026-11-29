@@ -6,7 +6,7 @@
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  publicIp = config.meta.host.publicAddress;
+  publicIp = "37.205.13.29";
   listenAddresses = [
     "10.0.0.1"
     publicIp

@@ -1,4 +1,5 @@
 {
+  config,
   ...
 }:
 {
@@ -10,13 +11,10 @@
     ./vpsadminos.nix
   ];
 
-  meta = {
-    host = {
-      stateVersion = "26.05";
-      publicAddress = "37.205.13.29";
-    };
-  };
+  system.stateVersion = config.system.nixos.release;
   custom = {
+    bingwp.enable = true;
+    shells.enable = true;
     dns = {
       servers = [ "127.0.0.1" ];
       dnscrypt.enable = true;
