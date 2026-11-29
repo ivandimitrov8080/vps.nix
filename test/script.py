@@ -13,6 +13,7 @@ def vpsfree_service_test():
                 "mautrix-telegram",
                 "livekit",
                 "dnscrypt-proxy",
+                "unbound",
                 "nginx",
                 "dovecot"
                 ]

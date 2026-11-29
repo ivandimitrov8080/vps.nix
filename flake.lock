@@ -55,11 +55,11 @@
     },
     "configuration": {
       "locked": {
-        "lastModified": 1795962773,
-        "narHash": "sha256-VhG9OEojfZcN0LW1jeA7HN0JDotbXqUS/Vr5RtpWxMU=",
+        "lastModified": 1795963248,
+        "narHash": "sha256-ABv+zXpgAoPzDMoWWN1Kx/xCNW76FgJc5pPEF4ZJlv8=",
         "ref": "refs/heads/master",
-        "rev": "b23caf93a598b6076ce9a01b1ea9c01708fc43d0",
-        "revCount": 1509,
+        "rev": "3604bd4f3b16c8509f363c720e8daaa61f183397",
+        "revCount": 1510,
         "type": "git",
         "url": "git://idimitrov.dev/configuration.nix"
       },
