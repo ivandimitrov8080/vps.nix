@@ -15,11 +15,12 @@
       stateVersion = "26.05";
       publicAddress = "37.205.13.29";
     };
-
+  };
+  custom = {
     dns = {
-      servers = [ "10.0.0.1" ];
-      listen.address = "10.0.0.1";
+      servers = [ "127.0.0.1" ];
       dnscrypt.enable = true;
+      unbound.enable = true;
     };
   };
 }
