@@ -82,7 +82,10 @@ in
       ssh = { };
     };
   };
-  programs.git.enable = true;
+  programs = {
+    git.enable = true;
+    tack.enable = true;
+  };
   services = {
     gitDaemon = {
       enable = true;
