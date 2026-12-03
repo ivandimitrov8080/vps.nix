@@ -1,0 +1,97 @@
+{
+  "$declared": {
+    "configuration": "github:ivandimitrov8080/configuration.nix",
+    "devenv": "github:cachix/devenv",
+    "metronome": "github:ivandimitrov8080/metronome",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "simple-nixos-mailserver": "gitlab:simple-nixos-mailserver/nixos-mailserver",
+    "sops-nix": "github:Mic92/sops-nix",
+    "vpsadminos": "github:vpsfreecz/vpsadminos",
+    "webshite": "github:ivandimitrov8080/idimitrov.dev"
+  },
+  "configuration": {
+    "type": "github",
+    "owner": "ivandimitrov8080",
+    "repo": "configuration.nix",
+    "rev": "12b9c8a1ad61d2051fba76db3c6fa6d42b9a0f8d",
+    "narHash": "sha256-LXwodhCB++zdtYC8OxOWBqG+SBg0KDoSOfTMpBVkkNo=",
+    "lastModified": 1795987722,
+    "public": true
+  },
+  "devenv": {
+    "type": "github",
+    "owner": "cachix",
+    "repo": "devenv",
+    "rev": "a025877b8bdbb50e5c372a91414f8351ad35e442",
+    "narHash": "sha256-faUKt1h9YsgD297YVubEONouvopJa2JgtNjb4YBsAh8=",
+    "lastModified": 1796228890,
+    "public": true
+  },
+  "metronome": {
+    "type": "github",
+    "owner": "ivandimitrov8080",
+    "repo": "metronome",
+    "rev": "47b9001d3233f25fbbacb72bfb959617c9a151af",
+    "narHash": "sha256-Y29Uju7bAoIkI5NZc3MuNqP4i8bSbTJhOr9ywozSm/E=",
+    "lastModified": 1788198557,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+    "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+    "lastModified": 1796087880,
+    "patched": {
+      "path": "/nix/store/g7a3skmpr6w8mj9vb2481r6wff7mnhal-source",
+      "narHash": "sha256-77Pjm1/MRlwBCHza0TCX56w8LIGhSc+s/krh8BwvEN0=",
+      "lastModified": 1796087880,
+      "patches": [
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/581772",
+          "url": "https://github.com/NixOS/nixpkgs/pull/581772",
+          "file": "patches/nixpkgs/pr-581772.patch",
+          "sha256": "133c4312dd0135715c2fab1bff123b7a68480cecd8a43a9d928228ea36294bd5",
+          "head": "df91ce66591adfdf34b1093c1f792f36fcafd3ed"
+        }
+      ],
+      "diff": "b87c24cb91492b9b78647a0e93bc4ac0a1b45f06cc3d6d15072c0962d9c8c37a"
+    }
+  },
+  "simple-nixos-mailserver": {
+    "type": "gitlab",
+    "owner": "simple-nixos-mailserver",
+    "repo": "nixos-mailserver",
+    "rev": "2b861e9647772607810df270d7a69de448b2a8de",
+    "narHash": "sha256-a791c+vqAYtTuo4Vlqun3Up/wya7S6bu1fm67fH19Oc=",
+    "lastModified": 1796295246
+  },
+  "sops-nix": {
+    "type": "github",
+    "owner": "Mic92",
+    "repo": "sops-nix",
+    "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+    "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+    "lastModified": 1796303628,
+    "public": true
+  },
+  "vpsadminos": {
+    "type": "github",
+    "owner": "vpsfreecz",
+    "repo": "vpsadminos",
+    "rev": "473c7383108d3218a68dc86f0953eee1848359e1",
+    "narHash": "sha256-kTq4QBnhlH1XS8+9gGOwZTBopkdpTHexSnjGevKiRsI=",
+    "lastModified": 1796331563,
+    "public": true
+  },
+  "webshite": {
+    "type": "github",
+    "owner": "ivandimitrov8080",
+    "repo": "idimitrov.dev",
+    "rev": "7e94a7e9a09d71133bb322f9ed2b0fa10ab4dcf6",
+    "narHash": "sha256-nkQ4E39vhqwMlmaJbNeMVa8MDe4y/3iglpQBaZBFeV4=",
+    "lastModified": 1795887212,
+    "public": true
+  }
+}

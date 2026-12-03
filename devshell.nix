@@ -1,7 +1,7 @@
-{ inputs, system, ... }:
+{ inputs, system, self, ... }:
 let
   pkgs = import inputs.nixpkgs { inherit system; };
-  testDriver = inputs.self.checks.${system}.default.driver;
+  testDriver = self.checks.${system}.default.driver;
   python = pkgs.python3.withPackages (
     pp: with pp; [
       ipython
@@ -50,7 +50,7 @@ inputs.devenv.lib.mkShell {
                   head -n $only_types_len $out/testScriptWithTypes > $out/types
                 '';
               });
-            driver = withTypes inputs.self.checks.${system}.default.driver;
+            driver = withTypes self.checks.${system}.default.driver;
           in
           {
             "__builtins__.pyi".text = ''

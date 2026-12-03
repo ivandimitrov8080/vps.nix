@@ -60,8 +60,6 @@ in
             MAUTRIX_TELEGRAM_NETWORK__API_ID=${ph.telegram-api-id}
             MAUTRIX_TELEGRAM_NETWORK__API_HASH=${ph.telegram-api-hash}
           '';
-          owner = "mautrix-telegram";
-          group = "mautrix-telegram";
         };
         "livekit.yaml" = {
           content = ''

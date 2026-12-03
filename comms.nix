@@ -70,8 +70,8 @@
       keyFile = config.sops.templates."livekit.yaml".path;
       livekitUrl = "wss://rtc.idimitrov.dev/livekit/sfu";
     };
-    mautrix.bridges.telegram = {
-      type = "telegram";
+    mautrix-telegram = {
+      enable = true;
       package = pkgs.mautrix-telegram.override { withGoolm = true; };
       environmentFiles = [ config.sops.templates."mautrix-telegram.env".path ];
       settings = {

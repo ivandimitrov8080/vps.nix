@@ -30,9 +30,8 @@ def wireguard_test():
 
 
 def sops_test():
-    vpsfree.succeed("ls -al /run/secrets")
     vpsfree.succeed("ls -al /run/secrets-for-users")
-
+    vpsfree.succeed("ls -al /run/secrets")
 
 # Order the test execution
 sops_test()
