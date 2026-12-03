@@ -104,6 +104,15 @@ in
             '';
           };
         };
+        "plan.idimitrov.dev" = mkTlsHost {
+          locations."/" = {
+            root = "/var/plan";
+            extraConfig = ''
+              autoindex on;
+              ${serveStatic}
+            '';
+          };
+        };
         "pic.idimitrov.dev" = mkTlsHost {
           locations."/" = {
             root = "/var/pic";
