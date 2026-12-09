@@ -1,4 +1,9 @@
-{ inputs, system, self, ... }:
+{
+  inputs,
+  system,
+  self,
+  ...
+}:
 let
   pkgs = import inputs.nixpkgs { inherit system; };
   testDriver = self.checks.${system}.default.driver;
