@@ -1,9 +1,9 @@
 diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manual/release-notes/rl-2705.section.md
 --- a/nixos/doc/manual/release-notes/rl-2705.section.md
 +++ b/nixos/doc/manual/release-notes/rl-2705.section.md
-@@ -25,6 +25,23 @@
-   - Values other than booleans, ints, strings, paths or packages will be rejected.
-   - `null` values now unset the value instead of producing an empty string.
+@@ -33,6 +33,23 @@
+ 
+ - `shellhub-agent` was updated to 0.32.0. The agent now refuses a plain `http://` value for [](#opt-services.shellhub-agent.server) on a host that is not loopback. To keep a plain HTTP server, set `systemd.services.shellhub-agent.environment.SHELLHUB_ALLOW_INSECURE_SERVER = "true"`. SFTP for accounts with a restricted shell (for example `nologin` or `git-shell`) now needs `SHELLHUB_SFTP_ALLOW_RESTRICTED_SHELLS = "true"` in the same place.
  
 +- The `services.mautrix-*` bridge modules (`mautrix-discord`, `mautrix-meta`, `mautrix-signal`,
 +  `mautrix-telegram`, and `mautrix-whatsapp`) now share a common configuration helper under
@@ -28,7 +28,7 @@ diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manua
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -855,11 +855,11 @@
+@@ -856,11 +856,11 @@
    ./services/matrix/matrix-alertmanager.nix
    ./services/matrix/matrix-authentication-service.nix
    ./services/matrix/maubot.nix
@@ -3595,7 +3595,7 @@ deleted file mode 100644
 diff --git a/nixos/tests/all-tests.nix b/nixos/tests/all-tests.nix
 --- a/nixos/tests/all-tests.nix
 +++ b/nixos/tests/all-tests.nix
-@@ -1121,6 +1121,9 @@
+@@ -1125,6 +1125,9 @@
    mautrix-discord = runTest ./matrix/mautrix-discord.nix;
    mautrix-meta-postgres = runTest ./matrix/mautrix-meta-postgres.nix;
    mautrix-meta-sqlite = runTest ./matrix/mautrix-meta-sqlite.nix;

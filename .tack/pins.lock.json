@@ -22,9 +22,9 @@
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "a025877b8bdbb50e5c372a91414f8351ad35e442",
-    "narHash": "sha256-faUKt1h9YsgD297YVubEONouvopJa2JgtNjb4YBsAh8=",
-    "lastModified": 1796228890,
+    "rev": "64c3745ead53e6f6d31cf9f3244ab800861c9409",
+    "narHash": "sha256-Wh7PJXsbUx22njMzc5Z73hfKUuaHgB94fQC9Q7tuuBk=",
+    "lastModified": 1796834468,
     "public": true
   },
   "metronome": {
@@ -40,23 +40,23 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-    "lastModified": 1796087880,
+    "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+    "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+    "lastModified": 1796541329,
     "patched": {
-      "path": "/nix/store/g7a3skmpr6w8mj9vb2481r6wff7mnhal-source",
-      "narHash": "sha256-77Pjm1/MRlwBCHza0TCX56w8LIGhSc+s/krh8BwvEN0=",
-      "lastModified": 1796087880,
+      "path": "/nix/store/45ipinbq5vh0q32933djb4mzswh33nsh-source",
+      "narHash": "sha256-CdXDz5LVLzpBIyIqv9megTRK7RXTIPnY564nX4D97yE=",
+      "lastModified": 1796541329,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/581772",
           "url": "https://github.com/NixOS/nixpkgs/pull/581772",
           "file": "patches/nixpkgs/pr-581772.patch",
-          "sha256": "133c4312dd0135715c2fab1bff123b7a68480cecd8a43a9d928228ea36294bd5",
-          "head": "df91ce66591adfdf34b1093c1f792f36fcafd3ed"
+          "sha256": "6f1b8526ef907e3e5a1a76db60a75d554297b9b83b874897b4bf5d10ce0408e1",
+          "head": "168ce6737d2a2e5ef1612e1ad84cd5ec14b590d0"
         }
       ],
-      "diff": "b87c24cb91492b9b78647a0e93bc4ac0a1b45f06cc3d6d15072c0962d9c8c37a"
+      "diff": "2e4842ef68e57ec6e183602629a20cbb0142ad1d4cc9f0ed06ef5df4d457ba61"
     }
   },
   "simple-nixos-mailserver": {
@@ -71,18 +71,18 @@
     "type": "github",
     "owner": "Mic92",
     "repo": "sops-nix",
-    "rev": "d797e27c9d03344ffafabb8552549441517b04df",
-    "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
-    "lastModified": 1796303628,
+    "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
+    "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
+    "lastModified": 1796436265,
     "public": true
   },
   "vpsadminos": {
     "type": "github",
     "owner": "vpsfreecz",
     "repo": "vpsadminos",
-    "rev": "473c7383108d3218a68dc86f0953eee1848359e1",
-    "narHash": "sha256-kTq4QBnhlH1XS8+9gGOwZTBopkdpTHexSnjGevKiRsI=",
-    "lastModified": 1796331563,
+    "rev": "f07dfccace52119c46da1981bddf4d8777692a1c",
+    "narHash": "sha256-SAEGPyDmLaiFPGiemK3YFjmmHE+ZhjEJnqpiKJNo+F8=",
+    "lastModified": 1796832564,
     "public": true
   },
   "webshite": {
