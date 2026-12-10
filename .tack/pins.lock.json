@@ -13,18 +13,18 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "configuration.nix",
-    "rev": "12b9c8a1ad61d2051fba76db3c6fa6d42b9a0f8d",
-    "narHash": "sha256-LXwodhCB++zdtYC8OxOWBqG+SBg0KDoSOfTMpBVkkNo=",
-    "lastModified": 1795987722,
+    "rev": "323a61ae1352a8cc7086ccb66f782820c11d8d5d",
+    "narHash": "sha256-WNEYGS9m47AkXUa1mhlb4TFef1PqYZjKB1I9MRuyFoY=",
+    "lastModified": 1796838575,
     "public": true
   },
   "devenv": {
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "64c3745ead53e6f6d31cf9f3244ab800861c9409",
-    "narHash": "sha256-Wh7PJXsbUx22njMzc5Z73hfKUuaHgB94fQC9Q7tuuBk=",
-    "lastModified": 1796834468,
+    "rev": "9534eff46887abdd46be3757e5f9e95ee22a42c2",
+    "narHash": "sha256-lAu9BTzQUslBq7i56bIk6ygYPve6S3+kcjJpphZkOI0=",
+    "lastModified": 1796895386,
     "public": true
   },
   "metronome": {
@@ -80,9 +80,9 @@
     "type": "github",
     "owner": "vpsfreecz",
     "repo": "vpsadminos",
-    "rev": "f07dfccace52119c46da1981bddf4d8777692a1c",
-    "narHash": "sha256-SAEGPyDmLaiFPGiemK3YFjmmHE+ZhjEJnqpiKJNo+F8=",
-    "lastModified": 1796832564,
+    "rev": "d0fc97b20e28257f0959d1b2aec86bd21fc059a2",
+    "narHash": "sha256-QMKX1ODCAwnj9vvQA7VgN6DAPPOhSmBazjEnV7uK9W0=",
+    "lastModified": 1796903456,
     "public": true
   },
   "webshite": {
