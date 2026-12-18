@@ -1,10 +1,46 @@
+diff --git a/doc/release-notes/rl-2705.section.md b/doc/release-notes/rl-2705.section.md
+index 0325004f6add2a..92541b71ed1832 100644
+--- a/doc/release-notes/rl-2705.section.md
++++ b/doc/release-notes/rl-2705.section.md
+@@ -30,6 +30,14 @@
+ 
+ - `rauthy` has been updated from 0.37 to 0.38, which contains breaking changes. See the [upstream changelog](https://github.com/sebadob/rauthy/releases/tag/v0.38.0) for more details.
+ 
++- `mautrix-telegram` 26.11 replaces the Python bridge (0.15.3) with the Go rewrite.
++  To keep an existing bridge, stop the Python bridge and back up its database, configuration, and appservice registration.
++  Run an intermediate Go release ([26.09](https://github.com/mautrix/telegram/releases/tag/v0.2609.0), for example) against the existing database to migrate it. Check the migrated configuration and verify the bridge works before upgrading to 26.11.
++  Do not point 26.11 directly at the Python database: [upstream removed the migration in 26.10](https://github.com/mautrix/telegram/releases/tag/v0.2610.0).
++  Migrating the bridge database does not delete messages from Telegram or from existing Matrix rooms. For a Telegram group that is not a supergroup, only one bridged user keeps the original portal room; other users get new rooms that do not inherit the original room history.
++  Starting with an empty bridge database instead loses the links between existing Matrix rooms and Telegram chats.
++  The old relaybot is not migrated. See the [upstream migration notes](https://github.com/mautrix/telegram/releases/tag/v0.2604.0) for relay setup and changes to group portals and management rooms.
++
+ - `secretive` has been updated from 3.0.4 to 4.0.0, which requires macOS 15 or later. See the [upstream release notes](https://github.com/maxgoedjen/secretive/releases/tag/v4.0.0).
+ 
+ - The `velero` 1.19.0 server skips existing Restic backups during sync and can no longer restore them.
+diff --git a/nixos/doc/manual/redirects.json b/nixos/doc/manual/redirects.json
+index de92e9508fc20e..986a4ad22ca0e4 100644
+--- a/nixos/doc/manual/redirects.json
++++ b/nixos/doc/manual/redirects.json
+@@ -1668,6 +1668,12 @@
+   "module-services-mautrix-signal-migrate-configuration": [
+     "index.html#module-services-mautrix-signal-migrate-configuration"
+   ],
++  "module-services-mautrix-telegram": [
++    "index.html#module-services-mautrix-telegram"
++  ],
++  "module-services-mautrix-telegram-migrate": [
++    "index.html#module-services-mautrix-telegram-migrate"
++  ],
+   "module-services-mautrix-whatsapp": [
+     "index.html#module-services-mautrix-whatsapp"
+   ],
 diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manual/release-notes/rl-2705.section.md
-index f5dfe90c7fbb81..4603c803ff7e75 100644
+index 2a3ad5109485bb..30a8b5eda36df4 100644
 --- a/nixos/doc/manual/release-notes/rl-2705.section.md
 +++ b/nixos/doc/manual/release-notes/rl-2705.section.md
-@@ -35,6 +35,23 @@
+@@ -78,6 +78,24 @@
  
- - `shellhub-agent` was updated to 0.32.0. The agent now refuses a plain `http://` value for [](#opt-services.shellhub-agent.server) on a host that is not loopback. To keep a plain HTTP server, set `systemd.services.shellhub-agent.environment.SHELLHUB_ALLOW_INSECURE_SERVER = "true"`. SFTP for accounts with a restricted shell (for example `nologin` or `git-shell`) now needs `SHELLHUB_SFTP_ALLOW_RESTRICTED_SHELLS = "true"` in the same place.
+ - `komodo` is now 2.4.0. Komodo 2.4.0 removes Periphery passkey authentication, and `services.komodo-periphery.passkeyFiles` is removed. Set [](#opt-services.komodo-periphery.auth.corePublicKeys) before upgrading: without it, Periphery trusts the first Core that connects. Back up the Core database and the private key files before upgrading, because Komodo 2.3 cannot read them after the first start of 2.4. See the [upstream release notes](https://github.com/moghtech/komodo/releases/tag/v2.4.0) for all breaking changes.
  
 +- The `services.mautrix-*` bridge modules (`mautrix-discord`, `mautrix-meta`, `mautrix-signal`,
 +  `mautrix-telegram`, and `mautrix-whatsapp`) now share a common configuration helper under
@@ -16,21 +52,22 @@ index f5dfe90c7fbb81..4603c803ff7e75 100644
 +  `MAUTRIX_<BRIDGE>_BRIDGE_LOGIN_SHARED_SECRET` / `MAUTRIX_BRIDGE_LOGIN_SHARED_SECRET`).
 +  - `environmentFile` is deprecated in favor of `environmentFiles` (existing configs continue to work with a warning).
 +  - Secret substitution now fails if a referenced `$VAR` or `${VAR}` environment variable is unset (previously `envsubst` replaced unset variables with an empty string), and `$$` now expands to a literal `$`.
-+  - Application-service registrations now have `rate_limited = false` by default, configurable via `rateLimited`, and bridge services run with `UMask = "0077"` (runtime `config.yaml` and databases are no longer group-readable; only the registration file remains `0640`).
-+  - For all bridges (including `services.mautrix-discord`), `settings.appservice.address` now defaults to a literal loopback IP (`http://127.0.0.1:<port>`) instead of `localhost`, and `services.mautrix-meta` / `services.mautrix-telegram` now bind `127.0.0.1` instead of `localhost` by default.
++  - Registrations now live under `/var/lib/mautrix-registrations/<service>/`. Local Synapse registration follows the new path automatically. If you copy registrations to another homeserver, update your source path to the bridge's `registrationFile`. The registration service imports existing tokens and the sender localpart on first start. Include the new directory in backups.
++  - Synapse gets read access to the registration rather than membership in the bridge's data group. Bridge services run with `UMask = "0077"` for new files; permissions on existing databases are unchanged. Registrations default to `rate_limited = false`, configurable via `rateLimited`.
++  - The default advertised appservice address uses a loopback IP instead of `localhost` for the default listeners. Meta now binds `127.0.0.1` instead of `localhost`. Telegram now listens on `127.0.0.1:29317` instead of `0.0.0.0:8080`; update reverse proxies or override the listener if the homeserver runs on another host.
 +  - For `services.mautrix-signal` and `services.mautrix-whatsapp`, `settings.homeserver.address` no longer defaults to `http://localhost:8448`; it is auto-detected from a local Synapse or Conduit service and must otherwise be set explicitly.
 +  - For `services.mautrix-signal`, SQLite databases now use `sqlite3-fk-wal` by default (enabling WAL mode and foreign key enforcement).
 +  - For `services.mautrix-meta`, each instance now runs with its own group (`mautrix-meta-<name>`) instead of the shared `mautrix-meta` group, and `dataDir` now defaults to an absolute path (`/var/lib/mautrix-meta-<name>`, with relative paths deprecated).
-+  - For `services.mautrix-telegram`, the package was updated to the Go rewrite (`26.10`): the old Python configuration schema (`telegram`, `relaybot`, string `appservice.database`) is incompatible with the Go `bridgev2` schema (for example, MTProto credentials moved from `telegram` to `network`, so update environment variables to `MAUTRIX_TELEGRAM_NETWORK__API_ID` and `MAUTRIX_TELEGRAM_NETWORK__API_HASH`, or reference custom variables in `settings.network`). Upstream removed legacy Python database migration in `v26.10`: upgrading directly from `0.15.3` is not supported, so either migrate first using an intermediate Go release (`v26.04`–`v26.09`) or back up and move `/var/lib/mautrix-telegram/mautrix-telegram.db` (or your PostgreSQL database) to start fresh.
++  - Before enabling `services.mautrix-telegram` with an existing Python bridge database, migrate it with an intermediate Go release. The packaged Go bridge (26.11) cannot migrate it directly. Update the old Python settings (`telegram`, `bridge.relaybot`, and string `appservice.database`) to the Go schema. See [Migrate from the Python bridge](#module-services-mautrix-telegram-migrate) for the setup and migration steps.
 +
  ## Other Notable Changes {#sec-release-27.05-notable-changes}
  
  <!-- To avoid merge conflicts, consider adding your item at an arbitrary place in the list instead. -->
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
-index f94da27e010a3d..0f43149d2d2f6a 100644
+index 34952319ab8bbc..6862acef7e67d7 100644
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -857,11 +857,11 @@
+@@ -858,11 +858,11 @@
    ./services/matrix/matrix-alertmanager.nix
    ./services/matrix/matrix-authentication-service.nix
    ./services/matrix/maubot.nix
@@ -46,7 +83,7 @@ index f94da27e010a3d..0f43149d2d2f6a 100644
 +  ./services/matrix/mautrix/whatsapp.nix
    ./services/matrix/mjolnir.nix
    ./services/matrix/pantalaimon.nix
-   ./services/matrix/rust-federation-tester.nix
+   ./services/matrix/policyserv-setup-bot.nix
 diff --git a/nixos/modules/services/matrix/mautrix-discord.nix b/nixos/modules/services/matrix/mautrix-discord.nix
 deleted file mode 100644
 index 5ed5e4ae54ced2..00000000000000
@@ -379,7 +416,7 @@ index 5ed5e4ae54ced2..00000000000000
 -}
 diff --git a/nixos/modules/services/matrix/mautrix-meta.nix b/nixos/modules/services/matrix/mautrix-meta.nix
 deleted file mode 100644
-index 9fbd58b18d2a1e..00000000000000
+index 9525ba2a2ed563..00000000000000
 --- a/nixos/modules/services/matrix/mautrix-meta.nix
 +++ /dev/null
 @@ -1,626 +0,0 @@
@@ -894,7 +931,7 @@ index 9fbd58b18d2a1e..00000000000000
 -
 -            serviceConfig = {
 -              Type = "oneshot";
--              UMask = 27;
+-              UMask = "0027";
 -
 -              User = "mautrix-meta-${name}";
 -              Group = "mautrix-meta";
@@ -948,7 +985,7 @@ index 9fbd58b18d2a1e..00000000000000
 -              SystemCallArchitectures = "native";
 -              SystemCallErrorNumber = "EPERM";
 -              SystemCallFilter = [ "@system-service" ];
--              UMask = 27;
+-              UMask = "0027";
 -
 -              WorkingDirectory = fullDataDir cfg;
 -              ReadWritePaths = fullDataDir cfg;
@@ -1011,7 +1048,7 @@ index 9fbd58b18d2a1e..00000000000000
 -}
 diff --git a/nixos/modules/services/matrix/mautrix-signal.nix b/nixos/modules/services/matrix/mautrix-signal.nix
 deleted file mode 100644
-index eca0ecdf1a9acd..00000000000000
+index 8fcf2482db1a99..00000000000000
 --- a/nixos/modules/services/matrix/mautrix-signal.nix
 +++ /dev/null
 @@ -1,277 +0,0 @@
@@ -1278,7 +1315,7 @@ index eca0ecdf1a9acd..00000000000000
 -        SystemCallErrorNumber = "EPERM";
 -        SystemCallFilter = [ "@system-service" ];
 -        Type = "simple";
--        UMask = 27;
+-        UMask = "0027";
 -      };
 -      restartTriggers = [ settingsFileUnsubstituted ];
 -    };
@@ -1559,7 +1596,7 @@ index efb966223136a9..00000000000000
 -}
 diff --git a/nixos/modules/services/matrix/mautrix-whatsapp.nix b/nixos/modules/services/matrix/mautrix-whatsapp.nix
 deleted file mode 100644
-index c1e6c83c5ebf10..00000000000000
+index 6f326951df7211..00000000000000
 --- a/nixos/modules/services/matrix/mautrix-whatsapp.nix
 +++ /dev/null
 @@ -1,279 +0,0 @@
@@ -1828,7 +1865,7 @@ index c1e6c83c5ebf10..00000000000000
 -        SystemCallErrorNumber = "EPERM";
 -        SystemCallFilter = [ "@system-service" ];
 -        Type = "simple";
--        UMask = 27;
+-        UMask = "0027";
 -      };
 -      restartTriggers = [ settingsFileUnsubstituted ];
 -    };
@@ -1844,10 +1881,10 @@ index c1e6c83c5ebf10..00000000000000
 -}
 diff --git a/nixos/modules/services/matrix/mautrix/common.nix b/nixos/modules/services/matrix/mautrix/common.nix
 new file mode 100644
-index 00000000000000..7104d1b4759954
+index 00000000000000..3e5e661856ce76
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/common.nix
-@@ -0,0 +1,597 @@
+@@ -0,0 +1,656 @@
 +{ lib, pkgs }:
 +let
 +  format = pkgs.formats.json { };
@@ -2029,7 +2066,8 @@ index 00000000000000..7104d1b4759954
 +              servers = { };
 +              secrets = { };
 +            };
-+            env_config_prefix = "MAUTRIX_${secretPrefix}_";
++            # The historical double-puppeting variables are not upstream config keys.
++            env_config_prefix = null;
 +            # Never regenerate these keys on every service start.
 +            encryption.pickle_key = "";
 +            provisioning.shared_secret = "";
@@ -2055,16 +2093,16 @@ index 00000000000000..7104d1b4759954
 +        default = defaultDataDir;
 +        defaultText = defaultDataDirText;
 +        description = ''
-+          Absolute path to the directory where the bridge stores its database,
-+          runtime configuration, and registration file.
++          Absolute path to the directory where the bridge stores its database
++          and runtime configuration.
 +        '';
 +      };
 +
 +      registrationFile = lib.mkOption {
 +        type = lib.types.path;
 +        readOnly = true;
-+        default = "${dataDir}/${registrationName}-registration.yaml";
-+        defaultText = lib.literalExpression ''"''${dataDir}/${registrationName}-registration.yaml"'';
++        default = "/var/lib/mautrix-registrations/${serviceName}/registration.yaml";
++        defaultText = lib.literalMD "`/var/lib/mautrix-registrations/${serviceName}/registration.yaml`";
 +        description = "Generated application-service registration file to install on the homeserver.";
 +      };
 +
@@ -2106,6 +2144,14 @@ index 00000000000000..7104d1b4759954
 +          Setting `MAUTRIX_${secretPrefix}_BRIDGE_LOGIN_SHARED_SECRET` (or
 +          `MAUTRIX_BRIDGE_LOGIN_SHARED_SECRET` as a fallback) configures the
 +          double-puppeting shared secret for `settings.homeserver.domain`.
++        ''
++        + lib.optionalString (schema == "bridgev2") ''
++
++          To use the bridge's native environment overrides without referencing
++          each variable in `settings`, set `settings.env_config_prefix` to a
++          distinct prefix such as `"BRIDGECFG_"`. For example,
++          `BRIDGECFG_APPSERVICE__PORT` then sets `appservice.port`. The bridge
++          interprets every variable with that prefix as a configuration key.
 +        '';
 +      };
 +
@@ -2163,6 +2209,10 @@ index 00000000000000..7104d1b4759954
 +    let
 +      unit = serviceName;
 +      registrationUnit = "${unit}-registration.service";
++      registrar = "mxreg-${lib.removePrefix "mautrix-" unit}";
++      registrationDir = dirOf bridgeCfg.registrationFile;
++      legacyRegistration = "${dataDir}/${registrationName}-registration.yaml";
++      importUnit = "${unit}-import-registration";
 +      dataDir = resolveDataDir bridgeCfg.dataDir;
 +      isUnderVarLib = lib.hasPrefix "/var/lib/" dataDir;
 +      settingsFile = "${dataDir}/config.yaml";
@@ -2192,7 +2242,7 @@ index 00000000000000..7104d1b4759954
 +        );
 +    in
 +    {
-+      inherit unit registrationUnit;
++      inherit unit registrationUnit registrar;
 +      inherit (bridgeCfg) registrationFile;
 +      registerToSynapse = bridgeCfg.registerToSynapse && nixosConfig.services.matrix-synapse.enable;
 +
@@ -2231,6 +2281,8 @@ index 00000000000000..7104d1b4759954
 +          assertion =
 +            dataDir != ""
 +            && dataDir != "/var/lib"
++            && !(lib.hasPrefix "${dataDir}/" "/var/lib/mautrix-registrations/")
++            && !(lib.hasPrefix "/var/lib/mautrix-registrations/" "${dataDir}/")
 +            && !lib.hasInfix "//" dataDir
 +            && !lib.any (
 +              part:
@@ -2239,7 +2291,7 @@ index 00000000000000..7104d1b4759954
 +                ".."
 +              ]
 +            ) (lib.splitString "/" dataDir);
-+          message = "${optionPath}.dataDir must be a valid non-root directory path without '.', '..', or empty path segments.";
++          message = "${optionPath}.dataDir must be a dedicated directory outside the registration tree without '.', '..', or empty path segments.";
 +        }
 +      ]
 +      ++ extraAssertions;
@@ -2254,6 +2306,11 @@ index 00000000000000..7104d1b4759954
 +        ++ extraWarnings;
 +
 +      user = {
++        ${registrar} = {
++          isSystemUser = true;
++          group = registrar;
++          description = "${description} registration generator";
++        };
 +        ${unit} = {
 +          isSystemUser = true;
 +          group = unit;
@@ -2264,15 +2321,51 @@ index 00000000000000..7104d1b4759954
 +
 +      group = {
 +        ${unit} = { };
++        ${registrar} = { };
 +      };
 +
 +      tmpfilesRules = lib.optional (!isUnderVarLib) "d ${dataDir} 0750 ${unit} ${unit} -";
 +
 +      services = {
++        # Read old files as their original owner, never as root. On subsequent
++        # boots the registrar's own copy is authoritative.
++        ${importUnit} = {
++          description = "Import the legacy ${description} registration";
++          unitConfig.ConditionPathExists = [
++            "!${bridgeCfg.registrationFile}"
++            legacyRegistration
++          ];
++          serviceConfig = sandbox // {
++            Type = "oneshot";
++            RemainAfterExit = true;
++            User = unit;
++            Group = registrar;
++            SupplementaryGroups = [ unit ];
++            RuntimeDirectory = importUnit;
++            RuntimeDirectoryMode = "0750";
++            ExecStart = lib.escapeShellArgs [
++              "${pkgs.coreutils}/bin/install"
++              "-m0640"
++              legacyRegistration
++              "/run/${importUnit}/registration.yaml"
++            ];
++          };
++        };
 +        "${unit}-registration" = {
 +          description = "Prepare ${description} configuration and registration";
++          requires = [ "${importUnit}.service" ];
++          after = [ "${importUnit}.service" ];
 +          restartTriggers = [ configFile ];
-+          serviceConfig = commonServiceConfig // {
++          serviceConfig = sandbox // {
++            User = registrar;
++            # Only the daemon reads the rendered config; only the registration
++            # gets the reader group shared with Synapse.
++            Group = unit;
++            SupplementaryGroups = [ registrar ];
++            StateDirectory = lib.removePrefix "/var/lib/" registrationDir;
++            StateDirectoryMode = "0711";
++            WorkingDirectory = registrationDir;
++            EnvironmentFile = envFiles;
 +            Type = "oneshot";
 +            RemainAfterExit = true;
 +            ExecStart = lib.escapeShellArgs [
@@ -2283,6 +2376,8 @@ index 00000000000000..7104d1b4759954
 +              schema
 +              secretPrefix
 +              (lib.boolToString bridgeCfg.rateLimited)
++              "/run/${importUnit}/registration.yaml"
++              registrar
 +            ];
 +          };
 +        };
@@ -2305,6 +2400,10 @@ index 00000000000000..7104d1b4759954
 +          ]
 +          ++ extraPackages;
 +          environment.HOME = dataDir;
++          preStart = ''
++            install -m0600 ${lib.escapeShellArg "${registrationDir}/config.yaml"} config.yaml.new
++            mv -T config.yaml.new config.yaml
++          '';
 +          restartTriggers = [ configFile ];
 +          serviceConfig = commonServiceConfig // {
 +            Type = "simple";
@@ -2333,7 +2432,7 @@ index 00000000000000..7104d1b4759954
 +      users.users =
 +        lib.foldl' (acc: b: acc // b.user) { } built
 +        // lib.optionalAttrs (registered != [ ]) {
-+          matrix-synapse.extraGroups = map (b: b.unit) registered;
++          matrix-synapse.extraGroups = map (b: b.registrar) registered;
 +        };
 +      users.groups = lib.foldl' (acc: b: acc // b.group) { } built;
 +      systemd.tmpfiles.rules = lib.concatMap (b: b.tmpfilesRules) built;
@@ -2376,7 +2475,6 @@ index 00000000000000..7104d1b4759954
 +      memoryDenyWriteExecute ? false,
 +      extraAssertions ? [ ],
 +      extraWarnings ? [ ],
-+      meta,
 +    }:
 +    let
 +      bridgeCfg = nixosConfig.services.${serviceName};
@@ -2429,8 +2527,6 @@ index 00000000000000..7104d1b4759954
 +          ])
 +        ]
 +      );
-+
-+      inherit meta;
 +    };
 +in
 +{
@@ -2551,10 +2647,10 @@ index ef356f600da738..16335bc7a005cd 100644
  
 diff --git a/nixos/modules/services/matrix/mautrix/discord.nix b/nixos/modules/services/matrix/mautrix/discord.nix
 new file mode 100644
-index 00000000000000..742c2484c9154d
+index 00000000000000..c4227d7dc1cd2d
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/discord.nix
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,69 @@
 +{
 +  config,
 +  lib,
@@ -2564,74 +2660,86 @@ index 00000000000000..742c2484c9154d
 +let
 +  common = import ./common.nix { inherit lib pkgs; };
 +in
-+common.mkBridge {
-+  nixosConfig = config;
-+  name = "discord";
-+  schema = "legacy";
-+  description = "Mautrix-Discord, a Matrix-Discord puppeting/relaybot bridge";
-+  extraPackages = [ pkgs.lottieconverter ];
-+  defaultSettings = {
-+    appservice = {
-+      hostname = "0.0.0.0";
-+      port = 29334;
-+      id = "discord";
-+      database.type = "sqlite3";
-+      bot = {
-+        username = "discordbot";
-+        displayname = "Discord bridge bot";
-+        avatar = "mxc://maunium.net/nIdEykemnwdisvHbpxflpDlC";
++{
++  imports = [
++    (common.mkBridge {
++      nixosConfig = config;
++      name = "discord";
++      schema = "legacy";
++      description = "Mautrix-Discord, a Matrix-Discord puppeting/relaybot bridge";
++      extraPackages = [ pkgs.lottieconverter ];
++      defaultSettings = {
++        appservice = {
++          hostname = "0.0.0.0";
++          port = 29334;
++          id = "discord";
++          database.type = "sqlite3";
++          bot = {
++            username = "discordbot";
++            displayname = "Discord bridge bot";
++            avatar = "mxc://maunium.net/nIdEykemnwdisvHbpxflpDlC";
++          };
++        };
++        bridge.permissions."*" = "relay";
 +      };
-+    };
-+    bridge.permissions."*" = "relay";
-+  };
-+  settingsDescription = ''
-+    {file}`config.yaml` configuration as a Nix attribute set.
++      settingsDescription = ''
++        {file}`config.yaml` configuration as a Nix attribute set.
 +
-+    Configuration options should match those described in
-+    [example-config.yaml](https://github.com/mautrix/discord/blob/main/example-config.yaml).
++        Configuration options should match those described in
++        [example-config.yaml](https://github.com/mautrix/discord/blob/main/example-config.yaml).
 +
-+    Secret tokens should be specified using {option}`environmentFiles`
-+    instead of this world-readable attribute set.
-+  '';
-+  settingsExample = lib.literalExpression ''
-+    {
-+      homeserver = {
-+        address = "http://localhost:8008";
-+        domain = "example.com";
-+      };
++        Secret tokens should be specified using {option}`environmentFiles`
++        instead of this world-readable attribute set.
++      '';
++      settingsExample = lib.literalExpression ''
++        {
++          homeserver = {
++            address = "http://localhost:8008";
++            domain = "example.com";
++          };
 +
-+      bridge.permissions = {
-+        "example.com" = "user";
-+        "@admin:example.com" = "admin";
-+      };
-+    }
-+  '';
-+  settingsDefaultText = lib.literalMD ''
-+    Default SQLite database under `dataDir`, appservice listening on
-+    `0.0.0.0:29334` (`http://127.0.0.1:<port>`), stdout logging, and
-+    `bridge.permissions."*" = "relay"`.
-+  '';
++          bridge.permissions = {
++            "example.com" = "user";
++            "@admin:example.com" = "admin";
++          };
++        }
++      '';
++      settingsDefaultText = lib.literalMD ''
++        Default SQLite database under `dataDir`, appservice listening on
++        `0.0.0.0:29334` (`http://127.0.0.1:<port>`), stdout logging, and
++        `bridge.permissions."*" = "relay"`.
++      '';
++    })
++  ];
++
 +  meta = {
 +    doc = ./discord.md;
 +    maintainers = with lib.maintainers; [
 +      mistyttm
++      eymeric
 +    ];
 +  };
 +}
 diff --git a/nixos/modules/services/matrix/mautrix/generate-registration.sh b/nixos/modules/services/matrix/mautrix/generate-registration.sh
 new file mode 100644
-index 00000000000000..b42b624622fff6
+index 00000000000000..f697839de03954
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/generate-registration.sh
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,72 @@
 +config_template="$1"
 +registration_file="$2"
 +executable="$3"
 +schema="$4"
 +secret_prefix="$5"
 +rate_limited="$6"
++legacy_registration="$7"
++registration_group="$8"
 +
 +umask 0077
++state_dir=$PWD
++stage=$(mktemp -d "$state_dir/.stage.XXXXXXXX")
++trap 'rm -rf -- "$stage"' EXIT
++cd "$stage"
 +mautrix-substitute-config "$config_template" config.yaml.tmp
 +mv config.yaml.tmp config.yaml
 +
@@ -2648,8 +2756,12 @@ index 00000000000000..b42b624622fff6
 +mv config.yaml.tmp config.yaml
 +
 +# Explicit tokens take precedence; otherwise retain the existing registration.
-+if [ -f "$registration_file" ]; then
-+  cp "$registration_file" registration.yaml.old
++previous_registration=$registration_file
++if [ ! -f "$previous_registration" ]; then
++  previous_registration=$legacy_registration
++fi
++if [ -f "$previous_registration" ]; then
++  cp "$previous_registration" registration.yaml.old
 +  # shellcheck disable=SC2016
 +  yq -sY '
 +    def configured: . != null and . != "" and . != "generate"
@@ -2678,17 +2790,96 @@ index 00000000000000..b42b624622fff6
 +  | if ($old_reg | type == "object" and has("sender_localpart")) then .sender_localpart = $old_reg.sender_localpart else . end
 +  | .rate_limited = $rate_limited
 +' config.yaml registration.yaml.new registration.yaml.old > registration.yaml.tmp
-+chmod 640 registration.yaml.tmp
-+mv registration.yaml.tmp "$registration_file"
 +yq -sY '
 +  .[0].appservice.as_token = .[1].as_token
 +  | .[0].appservice.hs_token = .[1].hs_token | .[0]
-+' config.yaml "$registration_file" > config.yaml.tmp
-+mv config.yaml.tmp config.yaml
-+rm config-registration.yaml registration.yaml.new registration.yaml.old
++' config.yaml registration.yaml.tmp > config.yaml.tmp
++chgrp "$registration_group" registration.yaml.tmp
++chmod 640 config.yaml.tmp registration.yaml.tmp
++mv -T config.yaml.tmp "$state_dir/config.yaml"
++mv -T registration.yaml.tmp "$registration_file"
+diff --git a/nixos/modules/services/matrix/mautrix/mautrix.md b/nixos/modules/services/matrix/mautrix/mautrix.md
+new file mode 100644
+index 00000000000000..10a9e2dac59cc9
+--- /dev/null
++++ b/nixos/modules/services/matrix/mautrix/mautrix.md
+@@ -0,0 +1,73 @@
++# Shared Mautrix module helper
++
++Each single-service bridge is a regular NixOS module that imports the module
++returned by `mkBridge`. This example uses the WhatsApp package with a minimal
++set of bridge-specific defaults:
++
++```nix
++{
++  config,
++  lib,
++  pkgs,
++  ...
++}:
++let
++  common = import ./common.nix { inherit lib pkgs; };
++in
++{
++  imports = [
++    (common.mkBridge {
++      nixosConfig = config;
++      name = "whatsapp";
++      description = "Mautrix-WhatsApp bridge";
++      defaultSettings = {
++        appservice = {
++          port = 29318;
++          id = "whatsapp";
++          bot.username = "whatsappbot";
++          username_template = "whatsapp_{{.}}";
++        };
++        bridge.permissions."example.org" = "user";
++      };
++      settingsDescription = "Configuration for Mautrix-WhatsApp.";
++    })
++  ];
++
++  meta.maintainers = [ ];
++}
++```
++
++`mkBridge` declares `services.mautrix-<name>` and configures its units when
++enabled. Keep bridge-specific defaults, package selection, and documentation in
++the bridge module. The helper uses the `bridgev2` configuration schema unless
++overridden; Discord uses the older schema.
++
++To add an option specific to one bridge, declare it next to `imports` in the
++bridge's own module, as with any other NixOS module:
++
++```nix
++{
++  imports = [
++    (common.mkBridge {
++      # ...
++    })
++  ];
++
++  options.services.mautrix-whatsapp.enableFullHistorySync = lib.mkEnableOption "requesting a full history sync from WhatsApp";
++
++  config.services.mautrix-whatsapp.settings.network.history_sync.request_full_sync =
++    lib.mkDefault config.services.mautrix-whatsapp.enableFullHistorySync;
++}
++```
++
++For multiple instances, see `meta.nix`. Use `mkBridgeOptions` to declare
++options in each instance submodule, then pass the enabled instances to
++`mkBridgesConfig`. Give each instance its own `serviceName` so that its units,
++users, and default state directory are distinct.
++
++The registration unit expands environment references in setting values,
++generates the appservice registration, and preserves existing tokens unless
++configured replacements take precedence. The bridge reads the resulting
++runtime configuration. For local Synapse integration, the helper orders
++registration before Synapse startup and grants Synapse access through the
++registration group rather than the bridge's data group.
 diff --git a/nixos/modules/services/matrix/mautrix/meta.nix b/nixos/modules/services/matrix/mautrix/meta.nix
 new file mode 100644
-index 00000000000000..3a608ff9405ff8
+index 00000000000000..07761f4f6b3446
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/meta.nix
 @@ -0,0 +1,247 @@
@@ -2937,7 +3128,7 @@ index 00000000000000..3a608ff9405ff8
 +    }
 +  ];
 +
-+  meta.maintainers = [ ];
++  meta.maintainers = [ lib.maintainers.eymeric ];
 +}
 diff --git a/nixos/modules/services/matrix/mautrix-signal.md b/nixos/modules/services/matrix/mautrix/signal.md
 similarity index 78%
@@ -2974,10 +3165,10 @@ index da65964e15048c..a4def661d2fa75 100644
  ## Migrating from an older configuration {#module-services-mautrix-signal-migrate-configuration}
 diff --git a/nixos/modules/services/matrix/mautrix/signal.nix b/nixos/modules/services/matrix/mautrix/signal.nix
 new file mode 100644
-index 00000000000000..6dd40d011376dc
+index 00000000000000..6c73712c966618
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/signal.nix
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,89 @@
 +{
 +  config,
 +  lib,
@@ -2987,77 +3178,83 @@ index 00000000000000..6dd40d011376dc
 +let
 +  common = import ./common.nix { inherit lib pkgs; };
 +in
-+common.mkBridge {
-+  nixosConfig = config;
-+  name = "signal";
-+  description = "Mautrix-Signal, a Matrix-Signal puppeting bridge";
-+  defaultSettings = {
-+    network.displayname_template = "{{or .ProfileName .PhoneNumber \"Unknown user\"}}";
-+    bridge = {
-+      command_prefix = "!signal";
-+      relay.enabled = true;
-+      permissions."*" = "relay";
-+    };
-+    appservice = {
-+      hostname = "[::]";
-+      port = 29328;
-+      id = "signal";
-+      bot = {
-+        username = "signalbot";
-+        displayname = "Signal Bridge Bot";
-+      };
-+      username_template = "signal_{{.}}";
-+    };
-+  };
-+  settingsDescription = ''
-+    {file}`config.yaml` configuration as a Nix attribute set.
-+    Configuration options should match those described in the example configuration.
-+    Get an example configuration by executing `mautrix-signal -c example.yaml --generate-example-config`.
-+    Secret tokens should be specified using {option}`environmentFiles`
-+    instead of this world-readable attribute set.
-+  '';
-+  settingsExample = lib.literalExpression ''
-+    {
-+      bridge = {
-+        private_chat_portal_meta = true;
-+        mute_only_on_create = false;
-+        permissions = {
-+          "example.com" = "user";
++{
++  imports = [
++    (common.mkBridge {
++      nixosConfig = config;
++      name = "signal";
++      description = "Mautrix-Signal, a Matrix-Signal puppeting bridge";
++      defaultSettings = {
++        network.displayname_template = "{{or .ProfileName .PhoneNumber \"Unknown user\"}}";
++        bridge = {
++          command_prefix = "!signal";
++          relay.enabled = true;
++          permissions."*" = "relay";
++        };
++        appservice = {
++          hostname = "[::]";
++          port = 29328;
++          id = "signal";
++          bot = {
++            username = "signalbot";
++            displayname = "Signal Bridge Bot";
++          };
++          username_template = "signal_{{.}}";
 +        };
 +      };
-+      database = {
-+        type = "postgres";
-+        uri = "postgresql:///mautrix-signal?host=/run/postgresql";
-+      };
-+      homeserver = {
-+        address = "http://[::1]:8008";
-+        domain = "my-domain.tld";
-+      };
-+      appservice = {
-+        id = "signal";
-+        ephemeral_events = false;
-+      };
-+      matrix.message_status_events = true;
-+      provisioning.shared_secret = "disable";
-+      backfill.enabled = true;
-+      encryption = {
-+        allow = true;
-+        default = true;
-+        require = true;
-+        pickle_key = "$ENCRYPTION_PICKLE_KEY";
-+      };
-+    }
-+  '';
-+  settingsDefaultText = lib.literalMD ''
-+    Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
-+    `[::]:29328` (`http://127.0.0.1:<port>`), stdout logging, and
-+    `bridge.permissions."*" = "relay"`.
-+  '';
++      settingsDescription = ''
++        {file}`config.yaml` configuration as a Nix attribute set.
++        Configuration options should match those described in the example configuration.
++        Get an example configuration by executing `mautrix-signal -c example.yaml --generate-example-config`.
++        Secret tokens should be specified using {option}`environmentFiles`
++        instead of this world-readable attribute set.
++      '';
++      settingsExample = lib.literalExpression ''
++        {
++          bridge = {
++            private_chat_portal_meta = true;
++            mute_only_on_create = false;
++            permissions = {
++              "example.com" = "user";
++            };
++          };
++          database = {
++            type = "postgres";
++            uri = "postgresql:///mautrix-signal?host=/run/postgresql";
++          };
++          homeserver = {
++            address = "http://[::1]:8008";
++            domain = "my-domain.tld";
++          };
++          appservice = {
++            id = "signal";
++            ephemeral_events = false;
++          };
++          matrix.message_status_events = true;
++          provisioning.shared_secret = "disable";
++          backfill.enabled = true;
++          encryption = {
++            allow = true;
++            default = true;
++            require = true;
++            pickle_key = "$ENCRYPTION_PICKLE_KEY";
++          };
++        }
++      '';
++      settingsDefaultText = lib.literalMD ''
++        Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
++        `[::]:29328` (`http://127.0.0.1:<port>`), stdout logging, and
++        `bridge.permissions."*" = "relay"`.
++      '';
++    })
++  ];
++
 +  meta = {
 +    doc = ./signal.md;
 +    maintainers = with lib.maintainers; [
 +      pentane
 +      frederictobiasc
++      eymeric
 +    ];
 +  };
 +}
@@ -3107,12 +3304,64 @@ index 00000000000000..39f98557a0fad8
 +
 +with open(sys.argv[2], "w") as f:
 +    json.dump(walk(data), f)
+diff --git a/nixos/modules/services/matrix/mautrix/telegram.md b/nixos/modules/services/matrix/mautrix/telegram.md
+new file mode 100644
+index 00000000000000..f6745975ee9d45
+--- /dev/null
++++ b/nixos/modules/services/matrix/mautrix/telegram.md
+@@ -0,0 +1,46 @@
++# Mautrix-Telegram {#module-services-mautrix-telegram}
++
++Mautrix-Telegram bridges Matrix and Telegram. For a new installation, create a
++private environment file containing `TELEGRAM_API_ID` and `TELEGRAM_API_HASH`,
++then configure the bridge:
++
++```nix
++{
++  services.mautrix-telegram = {
++    enable = true;
++    environmentFiles = [ "/etc/mautrix/telegram.env" ];
++    settings = {
++      bridge.permissions."@alice:example.org" = "user";
++      network.api_id = "json::$TELEGRAM_API_ID";
++      network.api_hash = "$TELEGRAM_API_HASH";
++    };
++  };
++}
++```
++
++Use the path provided by your secret manager, or create a root-owned file with
++mode `0600`. The module does not create it. Set `settings.homeserver.address`
++and `settings.homeserver.domain` if the defaults do not match your homeserver.
++
++## Migrate from the Python bridge {#module-services-mautrix-telegram-migrate}
++
++Go releases starting with 26.10 cannot migrate the Python database.
++
++1. Stop the Python bridge and back up its database, configuration, and
++   appservice registration.
++2. Run an intermediate Go release, such as
++   [26.09](https://github.com/mautrix/telegram/releases/tag/v0.2609.0), against
++   the existing database to migrate it.
++3. Verify that the intermediate release works with the migrated database.
++4. Port the migrated settings to NixOS. Use `settings.network` for MTProto
++   credentials and `settings.database` for the database connection. Preserve
++   the original encryption pickle key if encryption was enabled.
++5. Archive the old `config.json` securely. The Go module uses `config.yaml`;
++   archiving the old configuration does not migrate the database.
++6. Start the packaged bridge (26.11) with the migrated database.
++
++Existing Telegram and Matrix messages are not erased by migration. In a
++multi-user bridge, only one user keeps the original portal for a Telegram group
++that is not a supergroup. New portal rooms do not inherit that room's history.
++See the [upstream migration notes](https://github.com/mautrix/telegram/releases/tag/v0.2604.0)
++for relaybot, group portal, and management room changes.
 diff --git a/nixos/modules/services/matrix/mautrix/telegram.nix b/nixos/modules/services/matrix/mautrix/telegram.nix
 new file mode 100644
-index 00000000000000..39e7bdf2ba4ae9
+index 00000000000000..ef2a5baa85e2f7
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/telegram.nix
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,75 @@
 +{
 +  config,
 +  lib,
@@ -3122,62 +3371,69 @@ index 00000000000000..39e7bdf2ba4ae9
 +let
 +  common = import ./common.nix { inherit lib pkgs; };
 +in
-+common.mkBridge {
-+  nixosConfig = config;
-+  name = "telegram";
-+  description = "Mautrix-Telegram, a Matrix-Telegram hybrid puppeting/relaybot bridge";
-+  extraPackages = [ pkgs.lottieconverter ];
-+  defaultSettings = {
-+    network.displayname_template = "{{ if .Deleted }}Deleted account {{ .UserID }}{{ else }}{{ .FullName }}{{ end }}";
-+    bridge = {
-+      command_prefix = "!tg";
-+      relay.enabled = true;
-+      permissions."*" = "relay";
-+    };
-+    appservice = {
-+      port = 29317;
-+      id = "telegram";
-+      bot = {
-+        username = "telegrambot";
-+        displayname = "Telegram Bridge Bot";
++{
++  imports = [
++    (common.mkBridge {
++      nixosConfig = config;
++      name = "telegram";
++      description = "Mautrix-Telegram, a Matrix-Telegram hybrid puppeting/relaybot bridge";
++      extraPackages = [ pkgs.lottieconverter ];
++      defaultSettings = {
++        network.displayname_template = "{{ if .Deleted }}Deleted account {{ .UserID }}{{ else }}{{ .FullName }}{{ end }}";
++        bridge = {
++          command_prefix = "!tg";
++          relay.enabled = true;
++          permissions."*" = "relay";
++        };
++        appservice = {
++          port = 29317;
++          id = "telegram";
++          bot = {
++            username = "telegrambot";
++            displayname = "Telegram Bridge Bot";
++          };
++          username_template = "telegram_{{.}}";
++        };
 +      };
-+      username_template = "telegram_{{.}}";
-+    };
-+  };
-+  settingsDescription = ''
-+    {file}`config.yaml` configuration as a Nix attribute set.
-+    Configuration options should match those described in the example configuration.
-+    Get an example configuration by executing `mautrix-telegram -c example.yaml --generate-example-config`.
-+    Secret tokens (including MTProto API credentials `network.api_id` and `network.api_hash`)
-+    should be specified using {option}`environmentFiles` instead of this world-readable
-+    attribute set (for example via `MAUTRIX_TELEGRAM_NETWORK__API_ID` and
-+    `MAUTRIX_TELEGRAM_NETWORK__API_HASH`, or via `$VARIABLE` references in `settings`).
-+  '';
-+  settingsExample = lib.literalExpression ''
-+    {
-+      homeserver = {
-+        address = "http://localhost:8008";
-+        domain = "example.com";
-+      };
-+      bridge.permissions = {
-+        "example.com" = "user";
-+        "@admin:example.com" = "admin";
-+      };
-+      network = {
-+        api_id = "json::$TELEGRAM_API_ID";
-+        api_hash = "$TELEGRAM_API_HASH";
-+      };
-+    }
-+  '';
-+  settingsDefaultText = lib.literalMD ''
-+    Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
-+    `127.0.0.1:29317` (`http://127.0.0.1:<port>`), stdout logging, and
-+    `bridge.permissions."*" = "relay"`.
-+  '';
++      settingsDescription = ''
++        {file}`config.yaml` configuration as a Nix attribute set.
++        Configuration options should match those described in the example configuration.
++        Get an example configuration by executing `mautrix-telegram -c example.yaml --generate-example-config`.
++        Secret tokens (including MTProto API credentials `network.api_id` and `network.api_hash`)
++        should be specified using {option}`environmentFiles` instead of this world-readable
++        attribute set. Reference the API ID with `json::$TELEGRAM_API_ID` to read
++        it as an integer, and the API hash with `$TELEGRAM_API_HASH` to keep it a string.
++      '';
++      settingsExample = lib.literalExpression ''
++        {
++          homeserver = {
++            address = "http://localhost:8008";
++            domain = "example.com";
++          };
++          bridge.permissions = {
++            "example.com" = "user";
++            "@admin:example.com" = "admin";
++          };
++          network = {
++            api_id = "json::$TELEGRAM_API_ID";
++            api_hash = "$TELEGRAM_API_HASH";
++          };
++        }
++      '';
++      settingsDefaultText = lib.literalMD ''
++        Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
++        `127.0.0.1:29317` (`http://127.0.0.1:<port>`), stdout logging, and
++        `bridge.permissions."*" = "relay"`.
++      '';
++    })
++  ];
++
 +  meta = {
++    doc = ./telegram.md;
 +    maintainers = with lib.maintainers; [
 +      euxane
 +      vskilet
++      eymeric
 +    ];
 +  };
 +}
@@ -3223,10 +3479,10 @@ index 7a589a37299640..d268f59c59f3b5 100644
  In case you want to update your NixOS configuration, compare the migrated configuration
 diff --git a/nixos/modules/services/matrix/mautrix/whatsapp.nix b/nixos/modules/services/matrix/mautrix/whatsapp.nix
 new file mode 100644
-index 00000000000000..03cd82153b1aa8
+index 00000000000000..b267e62af537f3
 --- /dev/null
 +++ b/nixos/modules/services/matrix/mautrix/whatsapp.nix
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,93 @@
 +{
 +  config,
 +  lib,
@@ -3236,89 +3492,95 @@ index 00000000000000..03cd82153b1aa8
 +let
 +  common = import ./common.nix { inherit lib pkgs; };
 +in
-+common.mkBridge {
-+  nixosConfig = config;
-+  name = "whatsapp";
-+  description = "Mautrix-WhatsApp, a Matrix-WhatsApp puppeting bridge";
-+  defaultSettings = {
-+    network = {
-+      displayname_template = "{{or .BusinessName .PushName .Phone}} (WA)";
-+      identity_change_notices = true;
-+      history_sync.request_full_sync = true;
-+    };
-+    bridge = {
-+      command_prefix = "!wa";
-+      relay.enabled = true;
-+      permissions."*" = "relay";
-+    };
-+    appservice = {
-+      hostname = "[::]";
-+      port = 29318;
-+      id = "whatsapp";
-+      bot = {
-+        username = "whatsappbot";
-+        displayname = "WhatsApp Bridge Bot";
-+      };
-+      username_template = "whatsapp_{{.}}";
-+    };
-+  };
-+  settingsDescription = ''
-+    {file}`config.yaml` configuration as a Nix attribute set.
-+    Configuration options should match those described in the example configuration.
-+    Get an example configuration by executing `mautrix-whatsapp -c example.yaml --generate-example-config`.
-+    Secret tokens should be specified using {option}`environmentFiles`
-+    instead of this world-readable attribute set.
-+  '';
-+  settingsExample = lib.literalExpression ''
-+    {
-+      bridge = {
-+        private_chat_portal_meta = true;
-+        mute_only_on_create = false;
-+        permissions = {
-+          "example.com" = "user";
++{
++  imports = [
++    (common.mkBridge {
++      nixosConfig = config;
++      name = "whatsapp";
++      description = "Mautrix-WhatsApp, a Matrix-WhatsApp puppeting bridge";
++      defaultSettings = {
++        network = {
++          displayname_template = "{{or .BusinessName .PushName .Phone}} (WA)";
++          identity_change_notices = true;
++          history_sync.request_full_sync = true;
++        };
++        bridge = {
++          command_prefix = "!wa";
++          relay.enabled = true;
++          permissions."*" = "relay";
++        };
++        appservice = {
++          hostname = "[::]";
++          port = 29318;
++          id = "whatsapp";
++          bot = {
++            username = "whatsappbot";
++            displayname = "WhatsApp Bridge Bot";
++          };
++          username_template = "whatsapp_{{.}}";
 +        };
 +      };
-+      database = {
-+        type = "postgres";
-+        uri = "postgresql:///mautrix-whatsapp?host=/run/postgresql";
-+      };
-+      homeserver = {
-+        address = "http://[::1]:8008";
-+        domain = "my-domain.tld";
-+      };
-+      appservice = {
-+        id = "whatsapp";
-+        ephemeral_events = false;
-+      };
-+      matrix.message_status_events = true;
-+      provisioning.shared_secret = "disable";
-+      backfill.enabled = true;
-+      encryption = {
-+        allow = true;
-+        default = true;
-+        require = true;
-+        pickle_key = "$ENCRYPTION_PICKLE_KEY";
-+      };
-+    }
-+  '';
-+  settingsDefaultText = lib.literalMD ''
-+    Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
-+    `[::]:29318` (`http://127.0.0.1:<port>`), stdout logging, and
-+    `bridge.permissions."*" = "relay"`.
-+  '';
++      settingsDescription = ''
++        {file}`config.yaml` configuration as a Nix attribute set.
++        Configuration options should match those described in the example configuration.
++        Get an example configuration by executing `mautrix-whatsapp -c example.yaml --generate-example-config`.
++        Secret tokens should be specified using {option}`environmentFiles`
++        instead of this world-readable attribute set.
++      '';
++      settingsExample = lib.literalExpression ''
++        {
++          bridge = {
++            private_chat_portal_meta = true;
++            mute_only_on_create = false;
++            permissions = {
++              "example.com" = "user";
++            };
++          };
++          database = {
++            type = "postgres";
++            uri = "postgresql:///mautrix-whatsapp?host=/run/postgresql";
++          };
++          homeserver = {
++            address = "http://[::1]:8008";
++            domain = "my-domain.tld";
++          };
++          appservice = {
++            id = "whatsapp";
++            ephemeral_events = false;
++          };
++          matrix.message_status_events = true;
++          provisioning.shared_secret = "disable";
++          backfill.enabled = true;
++          encryption = {
++            allow = true;
++            default = true;
++            require = true;
++            pickle_key = "$ENCRYPTION_PICKLE_KEY";
++          };
++        }
++      '';
++      settingsDefaultText = lib.literalMD ''
++        Default `sqlite3-fk-wal` database under `dataDir`, appservice listening on
++        `[::]:29318` (`http://127.0.0.1:<port>`), stdout logging, and
++        `bridge.permissions."*" = "relay"`.
++      '';
++    })
++  ];
++
 +  meta = {
 +    doc = ./whatsapp.md;
 +    maintainers = with lib.maintainers; [
 +      pentane
 +      frederictobiasc
++      eymeric
 +    ];
 +  };
 +}
 diff --git a/nixos/tests/all-tests.nix b/nixos/tests/all-tests.nix
-index af6ef0de25b831..35b7620f941483 100644
+index 945eb45b44aec3..760099ffde9729 100644
 --- a/nixos/tests/all-tests.nix
 +++ b/nixos/tests/all-tests.nix
-@@ -1130,6 +1130,9 @@ in
+@@ -1132,6 +1132,9 @@ in
    mautrix-discord = runTest ./matrix/mautrix-discord.nix;
    mautrix-meta-postgres = runTest ./matrix/mautrix-meta-postgres.nix;
    mautrix-meta-sqlite = runTest ./matrix/mautrix-meta-sqlite.nix;
@@ -3328,8 +3590,41 @@ index af6ef0de25b831..35b7620f941483 100644
    mealie = runTest ./mealie.nix;
    mediamtx = runTest ./mediamtx.nix;
    mediatomb = runTest ./mediatomb.nix;
+diff --git a/nixos/tests/matrix/mautrix-discord.nix b/nixos/tests/matrix/mautrix-discord.nix
+index fe27b1db8843f6..94112bfff5f5b6 100644
+--- a/nixos/tests/matrix/mautrix-discord.nix
++++ b/nixos/tests/matrix/mautrix-discord.nix
+@@ -165,7 +165,7 @@ in
+         homeserver.wait_for_open_port(8009)
+ 
+     with subtest("verify registration file was created"):
+-        homeserver.wait_until_succeeds("test -f /var/lib/mautrix-discord/discord-registration.yaml")
++        homeserver.wait_until_succeeds("test -f /var/lib/mautrix-registrations/mautrix-discord/registration.yaml")
+ 
+         # Verify the module wrote the expected bridge configuration.
+         config_homeserver_address = homeserver.succeed("yq -r '.homeserver.address' /var/lib/mautrix-discord/config.yaml").strip()
+@@ -183,7 +183,7 @@ in
+         config_logging_min_level = homeserver.succeed("yq -r '.logging.min_level' /var/lib/mautrix-discord/config.yaml").strip()
+         config_logging_writer_type = homeserver.succeed("yq -r '.logging.writers[0].type' /var/lib/mautrix-discord/config.yaml").strip()
+         config_logging_writer_format = homeserver.succeed("yq -r '.logging.writers[0].format' /var/lib/mautrix-discord/config.yaml").strip()
+-        reg_rate_limited = homeserver.succeed("yq -r '.rate_limited' /var/lib/mautrix-discord/discord-registration.yaml").strip()
++        reg_rate_limited = homeserver.succeed("yq -r '.rate_limited' /var/lib/mautrix-registrations/mautrix-discord/registration.yaml").strip()
+ 
+         assert config_homeserver_address == "http://homeserver:8008", \
+           f"Unexpected homeserver address: {config_homeserver_address}"
+@@ -221,8 +221,8 @@ in
+         # Verify tokens were generated and are not default values
+         config_as_token = homeserver.succeed("yq -r '.appservice.as_token' /var/lib/mautrix-discord/config.yaml").strip()
+         config_hs_token = homeserver.succeed("yq -r '.appservice.hs_token' /var/lib/mautrix-discord/config.yaml").strip()
+-        reg_as_token = homeserver.succeed("yq -r '.as_token' /var/lib/mautrix-discord/discord-registration.yaml").strip()
+-        reg_hs_token = homeserver.succeed("yq -r '.hs_token' /var/lib/mautrix-discord/discord-registration.yaml").strip()
++        reg_as_token = homeserver.succeed("yq -r '.as_token' /var/lib/mautrix-registrations/mautrix-discord/registration.yaml").strip()
++        reg_hs_token = homeserver.succeed("yq -r '.hs_token' /var/lib/mautrix-registrations/mautrix-discord/registration.yaml").strip()
+ 
+         print(f"Config as_token: {config_as_token[:20]}...")
+         print(f"Config hs_token: {config_hs_token[:20]}...")
 diff --git a/nixos/tests/matrix/mautrix-meta-postgres.nix b/nixos/tests/matrix/mautrix-meta-postgres.nix
-index bf28b889ecec4e..c031fce8d194c4 100644
+index bf28b889ecec4e..d854daeafde869 100644
 --- a/nixos/tests/matrix/mautrix-meta-postgres.nix
 +++ b/nixos/tests/matrix/mautrix-meta-postgres.nix
 @@ -73,10 +73,12 @@ in
@@ -3349,12 +3644,34 @@ index bf28b889ecec4e..c031fce8d194c4 100644
  
            settings = {
              homeserver = {
+@@ -194,7 +196,7 @@ in
+         return get_token_from("hs_token", file)
+ 
+     config_yaml = "/var/lib/mautrix-meta-instagram/config.yaml"
+-    registration_yaml = "/var/lib/mautrix-meta-instagram/meta-registration.yaml"
++    registration_yaml = "/var/lib/mautrix-registrations/mautrix-meta-instagram/registration.yaml"
+ 
+     expected_as_token = "${asToken}"
+     expected_hs_token = "${hsToken}"
+diff --git a/nixos/tests/matrix/mautrix-meta-sqlite.nix b/nixos/tests/matrix/mautrix-meta-sqlite.nix
+index 085910eeb19b3a..df9ac15d62fcaa 100644
+--- a/nixos/tests/matrix/mautrix-meta-sqlite.nix
++++ b/nixos/tests/matrix/mautrix-meta-sqlite.nix
+@@ -213,7 +213,7 @@ in
+         return get_token_from("hs_token", file)
+ 
+     config_yaml = "/var/lib/mautrix-meta-facebook/config.yaml"
+-    registration_yaml = "/var/lib/mautrix-meta-facebook/meta-registration.yaml"
++    registration_yaml = "/var/lib/mautrix-registrations/mautrix-meta-facebook/registration.yaml"
+ 
+     start_all()
+ 
 diff --git a/nixos/tests/matrix/mautrix.nix b/nixos/tests/matrix/mautrix.nix
 new file mode 100644
-index 00000000000000..db249e935cfb3a
+index 00000000000000..bfab60ef2b42ab
 --- /dev/null
 +++ b/nixos/tests/matrix/mautrix.nix
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,191 @@
 +# The external networks require real accounts. Exercise the Matrix side of each
 +# bridge without logging in to Telegram, Signal, or WhatsApp.
 +{ bridgeType }:
@@ -3362,7 +3679,6 @@ index 00000000000000..db249e935cfb3a
 +let
 +  unit = "mautrix-${bridgeType}";
 +  dataDir = "/var/lib/${unit}";
-+  registrationFile = "${dataDir}/${bridgeType}-registration.yaml";
 +  encryption = {
 +    allow = false;
 +    default = false;
@@ -3405,13 +3721,23 @@ index 00000000000000..db249e935cfb3a
 +        '')
 +        (pkgs.writeText "mautrix-test-secrets.env" ''
 +          BOT_DISPLAYNAME="Test bridge bot"
-+          MAUTRIX_BRIDGE_LOGIN_SHARED_SECRET=as_token:double-puppet-test-secret
-+          MAUTRIX_TELEGRAM_NETWORK__API_ID=123456
-+          MAUTRIX_TELEGRAM_NETWORK__API_HASH=0123456789abcdef0123456789abcdef
++          MAUTRIX_BRIDGE_LOGIN_SHARED_SECRET=as_token:fallback
++          MAUTRIX_${lib.toUpper bridgeType}_BRIDGE_LOGIN_SHARED_SECRET=as_token:double-puppet-test-secret
++          TELEGRAM_API_ID=123456
++          TELEGRAM_API_HASH=0123456789abcdef0123456789abcdef
++          TGCFG_APPSERVICE__PORT=29317
 +        '')
 +      ];
 +      settings = {
 +        inherit encryption;
++        env_config_prefix = lib.mkIf (bridgeType == "telegram") "TGCFG_";
++        # A successful ping to 29317 requires the upstream env override.
++        appservice.port = lib.mkIf (bridgeType == "telegram") 29316;
++        appservice.address = lib.mkIf (bridgeType == "telegram") "http://127.0.0.1:29317";
++        network = lib.optionalAttrs (bridgeType == "telegram") {
++          api_id = "json::$TELEGRAM_API_ID";
++          api_hash = "$TELEGRAM_API_HASH";
++        };
 +        appservice.bot.displayname = "$BOT_DISPLAYNAME";
 +        bridge = {
 +          command_prefix = "!test";
@@ -3419,6 +3745,11 @@ index 00000000000000..db249e935cfb3a
 +        };
 +      };
 +    };
++
++    systemd.tmpfiles.rules = lib.optionals (bridgeType == "signal") [
++      "d ${dataDir} 0750 ${unit} ${unit} -"
++      ''f ${dataDir}/signal-registration.yaml 0600 ${unit} ${unit} - {"as_token":"legacy-as-token","hs_token":"legacy-hs-token","sender_localpart":"legacy_sender"}''
++    ];
 +
 +    environment.systemPackages = [
 +      pkgs.curl
@@ -3430,7 +3761,12 @@ index 00000000000000..db249e935cfb3a
 +  testScript =
 +    { nodes, ... }:
 +    let
-+      appservicePort = toString nodes.machine.services.${unit}.settings.appservice.port;
++      appservicePort =
++        if bridgeType == "telegram" then
++          "29317"
++        else
++          toString nodes.machine.services.${unit}.settings.appservice.port;
++      registrationFile = nodes.machine.services.${unit}.registrationFile;
 +    in
 +    ''
 +      import json
@@ -3475,16 +3811,25 @@ index 00000000000000..db249e935cfb3a
 +          registration = json.loads(machine.succeed("yq . ${registrationFile}"))
 +          assert registration["as_token"] == as_token
 +          assert registration["hs_token"] == hs_token
++          if "${bridgeType}" == "signal":
++              assert (as_token, hs_token) == ("legacy-as-token", "legacy-hs-token")
++              assert registration["sender_localpart"] == "legacy_sender"
 +          assert registration["rate_limited"] is False
 +          assert config_value(".homeserver.domain") == "homeserver"
 +          assert config_value(".homeserver.address") == "http://127.0.0.1:8008"
 +          assert config_value(".appservice.bot.displayname") == "Test bridge bot"
 +          assert config_value(".double_puppet.secrets[\"homeserver\"]") == "as_token:double-puppet-test-secret"
-+          assert config_value(".env_config_prefix") == "MAUTRIX_${lib.toUpper bridgeType}_"
 +          assert machine.succeed("stat -c %a ${dataDir}/config.yaml").strip() == "600"
 +          assert machine.succeed("stat -c %a ${registrationFile}").strip() == "640"
 +          machine.succeed("su matrix-synapse -s /bin/sh -c 'test -r ${registrationFile}'")
 +          machine.fail("su matrix-synapse -s /bin/sh -c 'test -r ${dataDir}/config.yaml'")
++          machine.fail("su matrix-synapse -s /bin/sh -c 'test -r ${dirOf registrationFile}/config.yaml'")
++          machine.fail("su ${unit} -s /bin/sh -c 'test -w ${registrationFile}'")
++          machine.fail("su ${unit} -s /bin/sh -c 'test -w ${dirOf registrationFile}'")
++          # Old installations can have a group-readable database. Check access
++          # to the actual SQLite file without relying on migration to chmod it.
++          machine.succeed("chmod 0640 ${dataDir}/${unit}.db")
++          machine.fail("su matrix-synapse -s /bin/sh -c 'test -r ${dataDir}/${unit}.db'")
 +
 +      with subtest("the bridge bot answers Matrix messages without an external account"):
 +          token = api("POST", "v3/register", {
@@ -3614,10 +3959,10 @@ index bcacda11ca5218..00000000000000
 - 
 -     def make_token(self, mxid: str, endpoint: str = "/login", expires_in: int = 900) -> str:
 diff --git a/pkgs/by-name/ma/mautrix-telegram/package.nix b/pkgs/by-name/ma/mautrix-telegram/package.nix
-index 2f6546a74b334f..76a63b3f28d3d1 100644
+index 2f6546a74b334f..0650a3ba1bd81c 100644
 --- a/pkgs/by-name/ma/mautrix-telegram/package.nix
 +++ b/pkgs/by-name/ma/mautrix-telegram/package.nix
-@@ -1,115 +1,54 @@
+@@ -1,117 +1,57 @@
  {
    lib,
 -  fetchPypi,
@@ -3672,8 +4017,8 @@ index 2f6546a74b334f..76a63b3f28d3d1 100644
    pname = "mautrix-telegram";
 -  version = "0.15.3";
 -  pyproject = true;
-+  version = "26.10";
-+  tag = "v0.2610.0";
++  version = "26.11";
++  tag = "v0.2611.0";
 +
 +  __structuredAttrs = true;
 +  strictDeps = true;
@@ -3684,11 +4029,11 @@ index 2f6546a74b334f..76a63b3f28d3d1 100644
 -    tag = "v${finalAttrs.version}";
 -    hash = "sha256-w3BqWyAJV/lZPoOFDzxhootpw451lYruwM9efwS6cEc=";
 +    inherit (finalAttrs) tag;
-+    hash = "sha256-2oHtqtpFhNr+v49nMSe33RGDj+MQV2D/+8JX+YYWi+0=";
++    hash = "sha256-z3jfjQyh47scBjHNThLn5DluSSS4fT21NAibWyD5Iqc=";
    };
  
 -  build-system = with python3.pkgs; [ setuptools ];
-+  vendorHash = "sha256-JbnlJnCtIKC3rpO2mBa7DvEFeWuq9tpvN9H+MoQ5VV0=";
++  vendorHash = "sha256-byvTXR7gy6b/TIVfJ8bwMC/D9vqn6iwjoxBE1gkBNBc=";
  
 -  patches = [
 -    ./0001-Re-add-entrypoint.patch
@@ -3759,7 +4104,10 @@ index 2f6546a74b334f..76a63b3f28d3d1 100644
 +      bartoostveen
        nyanloutre
        nickcao
++      logn
      ];
+     mainProgram = "mautrix-telegram";
+   };
 diff --git a/pkgs/by-name/ma/mautrix-whatsapp/package.nix b/pkgs/by-name/ma/mautrix-whatsapp/package.nix
 index 0e8df165bfc7ac..0122e407f31b15 100644
 --- a/pkgs/by-name/ma/mautrix-whatsapp/package.nix
