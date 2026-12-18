@@ -55,12 +55,6 @@ in
           owner = "matrix-synapse";
           group = "matrix-synapse";
         };
-        "mautrix-telegram.env" = {
-          content = ''
-            TELEGRAM_API_ID=${ph.telegram-api-id}
-            TELEGRAM_API_HASH=${ph.telegram-api-hash}
-          '';
-        };
         "livekit.yaml" = {
           content = ''
             API${ph.livekit-api-key}: ${ph.livekit-api-secret}
