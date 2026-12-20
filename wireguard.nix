@@ -21,6 +21,11 @@
             allowedIPs = [ "10.0.0.2/32" ];
           }
           {
+            name = "oneplus";
+            publicKey = "uSX2yFhe955qKj5EjQlsjnHedBnlV20yf9eOewbV3xA=";
+            allowedIPs = [ "10.0.0.3/32" ];
+          }
+          {
             name = "pixel";
             publicKey = "IDe1MPtS46c2iNcE+VrOSUpOVGMXjqFl+XV5Z5U+DDI=";
             allowedIPs = [ "10.0.0.5/32" ];
