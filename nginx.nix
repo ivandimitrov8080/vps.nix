@@ -193,6 +193,7 @@ in
         "push.idimitrov.dev" = tls // {
           locations."/" = {
             proxyPass = "http://10.0.0.1:2586";
+            proxyWebsockets = true;
           };
         };
         "dav.idimitrov.dev" = tls // {
