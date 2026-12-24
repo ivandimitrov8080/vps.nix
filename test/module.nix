@@ -17,7 +17,6 @@ in
   sops.defaultSopsFile = pkgs.lib.mkForce ./vpsfree.yaml;
   security = {
     pki.certificateFiles = [ ./cert/cert.pem ];
-    acme = mkForce { };
   };
   networking.interfaces.eth1.ipv4.routes = [
     {
@@ -41,16 +40,21 @@ in
     };
     groups.ssh = { };
   };
-  environment.systemPackages = with pkgs; [
-    gnupg
-    swaks
-    wireguard-tools
-    dig
-    curl
-    inetutils
-    nmap
-    ripgrep
-  ];
+  environment = {
+    systemPackages = with pkgs; [
+      gnupg
+      swaks
+      wireguard-tools
+      dig
+      curl
+      inetutils
+      nmap
+      ripgrep
+    ];
+    variables = {
+      SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+    };
+  };
   networking = {
     useHostResolvConf = false;
     enableIPv6 = false;
@@ -64,12 +68,15 @@ in
     };
     setupSecretsForUsers.deps = mkBefore [ "import-test-gpg-key" ];
   };
-  services.dnscrypt-proxy.settings.offline_mode = true;
   systemd = {
     tmpfiles.rules = [ "d /var/vmail 0750 virtualMail virtualMail -" ];
     services = {
       systemd-resolved.environment.SYSTEMD_LOG_LEVEL = "err";
       dovecot.preStart = mkForce "";
+      matrix-appservice-irc.environment.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
+      "acme-idimitrov.dev".enable = false;
+      acme-setup.enable = false;
+      "acme-renew-idimitrov.dev".enable = false;
     };
   };
 }

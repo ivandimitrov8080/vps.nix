@@ -54,23 +54,29 @@ pkgs.testers.runNixOSTest {
 
     spoke = _: {
       environment.etc."systemd/network/wg0.key".source = ./spoke.priv;
-      custom.wireguard = {
-        enable = true;
-        killswitch = true;
-        ips = [ "10.0.0.2/32" ];
-        privateKeyFile = "/etc/systemd/network/wg0.key";
-        peers = [
-          {
-            name = "vpsfree";
-            publicKey = builtins.readFile ./vpsfree.pub;
-            allowedIPs = [
-              "0.0.0.0/0"
-              "::/0"
-            ];
-            endpoint = "37.205.13.29:51820";
-            persistentKeepalive = 7;
-          }
-        ];
+      custom = {
+        wireguard = {
+          enable = true;
+          killswitch = true;
+          ips = [ "10.0.0.2/32" ];
+          privateKeyFile = "/etc/systemd/network/wg0.key";
+          peers = [
+            {
+              name = "vpsfree";
+              publicKey = builtins.readFile ./vpsfree.pub;
+              allowedIPs = [
+                "0.0.0.0/0"
+                "::/0"
+              ];
+              endpoint = "37.205.13.29:51820";
+              persistentKeepalive = 7;
+            }
+          ];
+        };
+        dns = {
+          servers = [ "10.0.0.1" ];
+          killswitch.enable = true;
+        };
       };
     };
 

@@ -11,6 +11,8 @@ def wait_for_service(machine: BaseMachine, service: str):
 def vpsfree_service_test():
     services = ["matrix-synapse",
                 "mautrix-telegram",
+                "matrix-appservice-irc",
+                "ntfy-sh",
                 "livekit",
                 "dnscrypt-proxy",
                 "unbound",
@@ -33,7 +35,11 @@ def sops_test():
     vpsfree.succeed("ls -al /run/secrets-for-users")
     vpsfree.succeed("ls -al /run/secrets")
 
+def nginx_test():
+    spoke.succeed("curl https://push.idimitrov.dev | rg 'ntfy web'")
+
 # Order the test execution
 sops_test()
 wireguard_test()
 vpsfree_service_test()
+nginx_test()
