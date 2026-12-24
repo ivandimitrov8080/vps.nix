@@ -190,6 +190,11 @@ in
             };
           };
         };
+        "push.idimitrov.dev" = tls // {
+          locations."/" = {
+            proxyPass = "http://10.0.0.1:2586";
+          };
+        };
         "dav.idimitrov.dev" = tls // {
           locations."/" = {
             proxyPass = "http://127.0.0.1:5232/";
