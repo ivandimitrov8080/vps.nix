@@ -39,8 +39,15 @@
             livekit_service_url = "https://rtc.idimitrov.dev/livekit/jwt";
           }
         ];
+        ip_range_whitelist = [ "10.0.0.1/32" ];
       };
       extraConfigFiles = [ config.sops.templates."synapse-reg.yaml".path ];
+    };
+    ntfy-sh = {
+      enable = true;
+      settings = {
+        listen-http = "10.0.0.1:2586";
+      };
     };
     livekit = {
       enable = true;
