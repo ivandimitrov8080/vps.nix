@@ -40,9 +40,9 @@ def sops_test():
     vpsfree.succeed("ls -al /run/secrets")
 
 def nginx_test():
-    #outsider.succeed("curl https://idimitrov.dev | rg 'posts about software'")
-    print(outsider.succeed("curl https://idimitrov.dev"))
+    outsider.succeed("curl https://idimitrov.dev | rg 'posts about software'")
     spoke.succeed("curl https://push.idimitrov.dev | rg 'ntfy web'")
+    outsider.fail("curl https://push.idimitrov.dev | rg 'ntfy web'")
 
 # Order the test execution
 sops_test()

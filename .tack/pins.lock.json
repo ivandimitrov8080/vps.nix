@@ -13,18 +13,18 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "configuration.nix",
-    "rev": "55bf2c87463e38777c96ddd20ab7473faaa716f0",
-    "narHash": "sha256-wSNFLcjKFx40DQeJlJL2uRPPRXirIgVKyn23WBWl4vw=",
-    "lastModified": 1797366567,
+    "rev": "1b01c04eabdfcb5344dd704ee5b29653a28f659c",
+    "narHash": "sha256-L1nLOQV7y8a2CoFs1Jq9FN5XrR59xi+C2alzSCxu6Yc=",
+    "lastModified": 1798160129,
     "public": true
   },
   "devenv": {
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "e3f2634a300e0a638d8968863d83aa17b8b0d97a",
-    "narHash": "sha256-0UJgt45sTL4YtV1fVtX/91pT3+3LE3G5ZGzx4BvfAK0=",
-    "lastModified": 1797333141,
+    "rev": "1ed5c621b8a294b719030fea147c7cd40ed1828f",
+    "narHash": "sha256-HHIac/oLfI6NtX0JPDNCTn4rOZHoaEGhXKgCkZ20+yw=",
+    "lastModified": 1798112850,
     "public": true
   },
   "metronome": {
@@ -63,26 +63,26 @@
     "type": "gitlab",
     "owner": "simple-nixos-mailserver",
     "repo": "nixos-mailserver",
-    "rev": "8c298cd0d6885afa04864415143ffd421d069e07",
-    "narHash": "sha256-xglR47pRp9R/ormRR/oD46R1bPB1539GIGq5S1B/ny8=",
-    "lastModified": 1797329387
+    "rev": "770994b3ff181488c9c5ce5693f584c311531eef",
+    "narHash": "sha256-vx6h6AL+yeLF5yiF4DpkLCwEpoArmwFRwgGqGh6bOv0=",
+    "lastModified": 1797770596
   },
   "sops-nix": {
     "type": "github",
     "owner": "Mic92",
     "repo": "sops-nix",
-    "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
-    "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
-    "lastModified": 1796436265,
+    "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
+    "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
+    "lastModified": 1796704025,
     "public": true
   },
   "vpsadminos": {
     "type": "github",
     "owner": "vpsfreecz",
     "repo": "vpsadminos",
-    "rev": "20464095572ca2ddc980b272c818ac0be4c7d9d4",
-    "narHash": "sha256-c2GyCT40JosyFw/rGwEIBE8tFE1sbz4LEOUCp06jto4=",
-    "lastModified": 1797583310,
+    "rev": "187f7ac9159edce624ce6d04f33550e7036f2ace",
+    "narHash": "sha256-Qyh4GhrXb7/tD8nAQ3/8kXrJimJVxXdKng/i+FV8ugY=",
+    "lastModified": 1798121144,
     "public": true
   },
   "webshite": {
