@@ -108,8 +108,14 @@
           address = "http://localhost:8008";
           domain = "idimitrov.dev";
         };
-        bridge.permissions = {
-          "@ivan:idimitrov.dev" = "admin";
+        bridge = {
+          permissions = {
+            "@ivan:idimitrov.dev" = "admin";
+          };
+          encryption = {
+            allow = true;
+            default = true;
+          };
         };
       };
     };
