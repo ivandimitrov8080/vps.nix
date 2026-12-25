@@ -14,7 +14,20 @@ pkgs.testers.runNixOSTest {
   };
   containers = {
 
-    dns = _: { };
+    dns = _: {
+      custom = {
+        dns = {
+          servers = [ "127.0.0.1" ];
+          unbound.enable = true;
+          unbound.listen = [ "192.168.1.1" "127.0.0.1" ];
+        };
+      };
+      services.unbound.settings.server = {
+        local-zone = [ "idimitrov.dev. redirect" ];
+        local-data = [ ''"idimitrov.dev. A 37.205.13.29"'' ];
+      };
+      networking.firewall.enable = false;
+    };
 
     vpsfree = { lib, ... }: {
       imports = [
@@ -81,6 +94,11 @@ pkgs.testers.runNixOSTest {
     };
 
     outsider = _: {
+      custom = {
+        dns = {
+          servers = [ "192.168.1.1" ];
+        };
+      };
     };
 
     service = _: {

@@ -3,24 +3,28 @@ from test_driver.machine import BaseMachine
 
 start_all()
 
+all_machines = [dns, outsider, service, spoke, vpsfree]
+
 vpsfree_ip = "192.168.1.5"
 
-def wait_for_service(machine: BaseMachine, service: str):
-    machine.wait_for_unit(f"{service}.service")
-
-def vpsfree_service_test():
-    services = ["matrix-synapse",
-                "mautrix-telegram",
-                "matrix-appservice-irc",
-                "ntfy-sh",
-                "livekit",
-                "dnscrypt-proxy",
-                "unbound",
-                "nginx",
-                "dovecot"
-                ]
+def wait_for_services(machine: BaseMachine, services: list[str]):
     for s in services:
-        wait_for_service(vpsfree, s)
+        machine.wait_for_unit(f"{s}.service")
+
+def services_starting_test():
+    vpsfree_services = ["matrix-synapse",
+                        "mautrix-telegram",
+                        "matrix-appservice-irc",
+                        "ntfy-sh",
+                        "livekit",
+                        "dnscrypt-proxy",
+                        "unbound",
+                        "nginx",
+                        "dovecot"
+                        ]
+    dns_services = ["unbound"]
+    wait_for_services(vpsfree, vpsfree_services)
+    wait_for_services(dns, dns_services)
 
 def wireguard_test():
     spoke.succeed("ip a show wg0 | rg UP")
@@ -36,10 +40,12 @@ def sops_test():
     vpsfree.succeed("ls -al /run/secrets")
 
 def nginx_test():
+    #outsider.succeed("curl https://idimitrov.dev | rg 'posts about software'")
+    print(outsider.succeed("curl https://idimitrov.dev"))
     spoke.succeed("curl https://push.idimitrov.dev | rg 'ntfy web'")
 
 # Order the test execution
 sops_test()
 wireguard_test()
-vpsfree_service_test()
+services_starting_test()
 nginx_test()

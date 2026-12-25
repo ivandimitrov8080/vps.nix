@@ -1,8 +1,8 @@
 {
   outputs =
-    { self }:
+    { self, ... }@inp:
     let
-      inputs = import ./.tack { };
+      inputs = import ./.tack { overrides = inp.tackOverrides or { }; };
       system = "x86_64-linux";
       pkgs = import inputs.nixpkgs { inherit system; };
       host = inputs.nixpkgs.lib.nixosSystem {
