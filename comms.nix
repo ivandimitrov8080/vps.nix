@@ -93,8 +93,8 @@
           threads.max_initial_messages = 50;
         };
         network = {
-          api_id = config.sops.placeholder.telegram-api-id;
-          api_hash = config.sops.placeholder.telegram-api-hash;
+          api_id = "${config.sops.placeholder.telegram-api-id}";
+          api_hash = "${config.sops.placeholder.telegram-api-hash}";
           sync = {
             update_limit = 100;
             create_limit = 15;
