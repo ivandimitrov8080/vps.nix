@@ -82,6 +82,11 @@
       enable = true;
       package = pkgs.mautrix-telegram.override { withGoolm = true; };
       settings = {
+        encryption = {
+          allow = true;
+          default = true;
+          require = true;
+        };
         logging = {
           min_level = "debug";
         };
@@ -111,10 +116,6 @@
         bridge = {
           permissions = {
             "@ivan:idimitrov.dev" = "admin";
-          };
-          encryption = {
-            allow = true;
-            default = true;
           };
         };
       };
