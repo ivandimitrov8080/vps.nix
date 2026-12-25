@@ -28,6 +28,7 @@ in
       telegram-api-hash = { };
       livekit-api-key = { };
       livekit-api-secret = { };
+      telegram-pickle-key = { };
     };
     templates =
       let
@@ -64,6 +65,7 @@ in
           content = ''
             TELEGRAM_API_ID=${ph.telegram-api-id}
             TELEGRAM_API_HASH=${ph.telegram-api-hash}
+            TELEGRAM_PICKLE_KEY=${ph.telegram-pickle-key}
           '';
         };
       };

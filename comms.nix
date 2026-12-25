@@ -87,6 +87,7 @@
           allow = true;
           default = true;
           require = true;
+          pickle_key = "$TELEGRAM_PICKLE_KEY";
         };
         logging = {
           min_level = "debug";
