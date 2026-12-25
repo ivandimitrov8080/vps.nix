@@ -32,6 +32,7 @@
     };
   };
   services.unbound.settings.server = {
+    do-not-query-localhost = "no";
     local-zone = [ "idimitrov.dev. redirect" ];
     local-data = [ ''"idimitrov.dev. A 10.0.0.1"'' ];
   };
