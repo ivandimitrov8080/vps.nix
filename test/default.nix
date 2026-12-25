@@ -19,7 +19,14 @@ pkgs.testers.runNixOSTest {
         dns = {
           servers = [ "127.0.0.1" ];
           unbound.enable = true;
-          unbound.listen = [ "192.168.1.1" "127.0.0.1" ];
+          unbound.listen = [
+            "192.168.1.1"
+            "127.0.0.1"
+          ];
+          unbound.allow = [
+            "192.168.1.0/24"
+            "127.0.0.1/32"
+          ];
         };
       };
       services.unbound.settings.server = {
