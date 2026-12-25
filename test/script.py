@@ -43,6 +43,10 @@ def nginx_test():
     outsider.succeed("curl https://idimitrov.dev | rg 'posts about software'")
     spoke.succeed("curl https://push.idimitrov.dev | rg 'ntfy web'")
     outsider.fail("curl https://push.idimitrov.dev | rg 'ntfy web'")
+    spoke.succeed("curl https://dav.idimitrov.dev | rg 'Redirected to /.web'")
+    outsider.fail("curl https://dav.idimitrov.dev | rg 'Redirected to /.web'")
+    spoke.succeed("curl https://synapse-admin.idimitrov.dev | rg 'Synapse-Admin'")
+    outsider.fail("curl https://synapse-admin.idimitrov.dev | rg 'Synapse-Admin'")
 
 # Order the test execution
 sops_test()
