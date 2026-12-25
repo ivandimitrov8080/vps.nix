@@ -13,9 +13,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "configuration.nix",
-    "rev": "1b01c04eabdfcb5344dd704ee5b29653a28f659c",
-    "narHash": "sha256-L1nLOQV7y8a2CoFs1Jq9FN5XrR59xi+C2alzSCxu6Yc=",
-    "lastModified": 1798160129,
+    "rev": "a17c8215e8696e28b5f5cd21155ccd16bd225a86",
+    "narHash": "sha256-KzEUT5yv+xtbT2gG6BgJYANS9krsoNmHUIzcnhzaNLM=",
+    "lastModified": 1798163078,
     "public": true
   },
   "devenv": {
