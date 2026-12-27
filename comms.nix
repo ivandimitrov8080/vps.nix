@@ -89,9 +89,6 @@
           require = true;
           pickle_key = "$TELEGRAM_PICKLE_KEY";
         };
-        logging = {
-          min_level = "debug";
-        };
         backfill = {
           enabled = true;
           max_initial_messages = 100;
@@ -120,6 +117,28 @@
             "@ivan:idimitrov.dev" = "admin";
           };
         };
+      };
+    };
+    mautrix-whatsapp = {
+      enable = true;
+      package = pkgs.mautrix-whatsapp.override { withGoolm = true; };
+      environmentFiles = [ config.sops.templates."whatsapp.env".path ];
+      settings = {
+        homeserver = {
+          address = "http://localhost:8008";
+          domain = "idimitrov.dev";
+        };
+        bridge.permissions = {
+          "@ivan:idimitrov.dev" = "admin";
+        };
+        encryption = {
+          allow = true;
+          default = true;
+          require = true;
+          pickle_key = "$WHATSAPP_PICKLE_KEY";
+        };
+        provisioning.shared_secret = "disable";
+        backfill.enabled = true;
       };
     };
     matrix-appservice-irc = {

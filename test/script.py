@@ -14,6 +14,7 @@ def wait_for_services(machine: BaseMachine, services: list[str]):
 def services_starting_test():
     vpsfree_services = ["matrix-synapse",
                         "mautrix-telegram",
+                        "mautrix-whatsapp",
                         "matrix-appservice-irc",
                         "ntfy-sh",
                         "livekit",
