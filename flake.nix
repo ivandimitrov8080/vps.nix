@@ -21,7 +21,7 @@
       devShells.${system}.default = import ./devshell.nix { inherit inputs system self; };
       packages.${system} = {
         mautrix-telegram = pkgs.mautrix-telegram.override { withGoolm = true; };
-        mautrix-whatsapp = pkgs.mautrix-whatsapp.override { withGoolm = true; };
+        mautrix-whatsapp = pkgs.mautrix-whatsapp;
       };
     };
 }

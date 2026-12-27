@@ -1,1 +1,1 @@
-/nix/store/j3ps2mq20i4kjsww2yzyr1jfyr55fzbg-__builtins__.pyi
+/nix/store/qr3m7ij3xrcw7c3h8rbs8jf4p5ndqg2d-__builtins__.pyi

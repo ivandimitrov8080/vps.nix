@@ -1,9 +1,9 @@
 diff --git a/doc/release-notes/rl-2705.section.md b/doc/release-notes/rl-2705.section.md
 --- a/doc/release-notes/rl-2705.section.md
 +++ b/doc/release-notes/rl-2705.section.md
-@@ -30,6 +30,14 @@
+@@ -46,6 +46,14 @@
  
- - `rauthy` has been updated from 0.37 to 0.38, which contains breaking changes. See the [upstream changelog](https://github.com/sebadob/rauthy/releases/tag/v0.38.0) for more details.
+ - `rea` has been updated from 7.1.0 to 7.2.0. The `--filter-output` option now requires decimal slice bounds, and several tools return different result schemas. See the [upstream release notes](https://github.com/morluto/rea/releases/tag/rea-agents-7.2.0) for migration details.
  
 +- `mautrix-telegram` 26.11 replaces the Python bridge (0.15.3) with the Go rewrite.
 +  To keep an existing bridge, stop the Python bridge and back up its database, configuration, and appservice registration.
@@ -15,11 +15,11 @@ diff --git a/doc/release-notes/rl-2705.section.md b/doc/release-notes/rl-2705.se
 +
  - `secretive` has been updated from 3.0.4 to 4.0.0, which requires macOS 15 or later. See the [upstream release notes](https://github.com/maxgoedjen/secretive/releases/tag/v4.0.0).
  
- - The `velero` 1.19.0 server skips existing Restic backups during sync and can no longer restore them.
+ - `terraform-providers.trozz_pocketid` has been replaced by `terraform-providers.pocket-id_pocketid`, since the provider has migrated to the `pocket-id/pocketid` registry address.
 diff --git a/nixos/doc/manual/redirects.json b/nixos/doc/manual/redirects.json
 --- a/nixos/doc/manual/redirects.json
 +++ b/nixos/doc/manual/redirects.json
-@@ -1668,6 +1668,12 @@
+@@ -1671,6 +1671,12 @@
    "module-services-mautrix-signal-migrate-configuration": [
      "index.html#module-services-mautrix-signal-migrate-configuration"
    ],
@@ -35,9 +35,9 @@ diff --git a/nixos/doc/manual/redirects.json b/nixos/doc/manual/redirects.json
 diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manual/release-notes/rl-2705.section.md
 --- a/nixos/doc/manual/release-notes/rl-2705.section.md
 +++ b/nixos/doc/manual/release-notes/rl-2705.section.md
-@@ -74,6 +74,24 @@
+@@ -107,6 +107,24 @@
  
- - `komodo` is now 2.4.0. Komodo 2.4.0 removes Periphery passkey authentication, and `services.komodo-periphery.passkeyFiles` is removed. Set [](#opt-services.komodo-periphery.auth.corePublicKeys) before upgrading: without it, Periphery trusts the first Core that connects. Back up the Core database and the private key files before upgrading, because Komodo 2.3 cannot read them after the first start of 2.4. See the [upstream release notes](https://github.com/moghtech/komodo/releases/tag/v2.4.0) for all breaking changes.
+ - `matrix-conduit` now uses rocksdb as the default database backend when `system.stateVersion` is set to `"27.05"` or later. A manual migration is necessary if you used sqlite as the backend before.
  
 +- The `services.mautrix-*` bridge modules (`mautrix-discord`, `mautrix-meta`, `mautrix-signal`,
 +  `mautrix-telegram`, and `mautrix-whatsapp`) now share a common configuration helper under
@@ -63,7 +63,7 @@ diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manua
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -858,11 +858,11 @@
+@@ -860,11 +860,11 @@
    ./services/matrix/matrix-alertmanager.nix
    ./services/matrix/matrix-authentication-service.nix
    ./services/matrix/maubot.nix
@@ -3853,7 +3853,7 @@ deleted file mode 100644
 diff --git a/nixos/tests/all-tests.nix b/nixos/tests/all-tests.nix
 --- a/nixos/tests/all-tests.nix
 +++ b/nixos/tests/all-tests.nix
-@@ -1131,6 +1131,9 @@
+@@ -1137,6 +1137,9 @@
    mautrix-discord = runTest ./matrix/mautrix-discord.nix;
    mautrix-meta-postgres = runTest ./matrix/mautrix-meta-postgres.nix;
    mautrix-meta-sqlite = runTest ./matrix/mautrix-meta-sqlite.nix;
@@ -4135,15 +4135,15 @@ new file mode 100644
 diff --git a/pkgs/by-name/ma/mautrix-signal/package.nix b/pkgs/by-name/ma/mautrix-signal/package.nix
 --- a/pkgs/by-name/ma/mautrix-signal/package.nix
 +++ b/pkgs/by-name/ma/mautrix-signal/package.nix
-@@ -7,6 +7,7 @@
+@@ -6,6 +6,7 @@
    libsignal-ffi,
    zlib,
    versionCheckHook,
 +  nixosTests,
-   # This option enables the use of an experimental pure-Go implementation of
-   # the Olm protocol instead of libolm for end-to-end encryption. Using goolm
-   # is not recommended by the mautrix developers, but they are interested in
-@@ -68,6 +69,7 @@
+ }:
+ 
+ let
+@@ -51,6 +52,7 @@
    '';
  
    doInstallCheck = true;
@@ -4384,7 +4384,7 @@ diff --git a/pkgs/by-name/ma/mautrix-whatsapp/package.nix b/pkgs/by-name/ma/maut
    buildGoModule,
    fetchFromGitHub,
    testers,
-@@ -40,9 +41,12 @@
+@@ -30,9 +31,12 @@
  
    passthru = {
      updateScript = nix-update-script { };

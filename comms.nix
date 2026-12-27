@@ -121,7 +121,6 @@
     };
     mautrix-whatsapp = {
       enable = true;
-      package = pkgs.mautrix-whatsapp.override { withGoolm = true; };
       environmentFiles = [ config.sops.templates."whatsapp.env".path ];
       settings = {
         homeserver = {
