@@ -22,9 +22,9 @@
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "2653c61e7f4e8075956c8f01af3bb7ccb76d61e7",
-    "narHash": "sha256-lgRN3MG42RfWIN8n/NxI+rARKRWqgic3OIu213CmaJA=",
-    "lastModified": 1798168838,
+    "rev": "ab309ab888fadaf674f89aab418740a11a2b6123",
+    "narHash": "sha256-RJXFDkp8G9X9NIsqso/xU2mO8gRvty4N4FDDK/fg1f8=",
+    "lastModified": 1798494084,
     "public": true
   },
   "metronome": {
@@ -40,13 +40,13 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-    "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
-    "lastModified": 1798133650,
+    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+    "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+    "lastModified": 1798465808,
     "patched": {
-      "path": "/nix/store/6dir5jhw35fb2kqzz9209bqazzbc175l-source",
-      "narHash": "sha256-pgWzm8jj9Iqdm7BRB8tIJK0nyi1d2cO4tQ89Bxr7MKU=",
-      "lastModified": 1798133650,
+      "path": "/nix/store/bfd43c3nz9ap1rmsjqq69b78z7ph9wlf-source",
+      "narHash": "sha256-MsZb5qIMdykYc+/i8MNeRH3Tds11WHB/AHUAY6OXMew=",
+      "lastModified": 1798465808,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/581772",
@@ -56,7 +56,7 @@
           "head": "3c8f29d94ee5ed39de16a826e74b2b50099c4713"
         }
       ],
-      "diff": "dfa1e80d75d274ead22043ce3e5bacb6f11db8c6857e02ddde04853765f96703"
+      "diff": "c744f8c791f621ea238ef05f7628da11f751fef2090d2d99c53d048cdfbea574"
     }
   },
   "simple-nixos-mailserver": {
@@ -80,9 +80,9 @@
     "type": "github",
     "owner": "vpsfreecz",
     "repo": "vpsadminos",
-    "rev": "ad4e9ac1ef8e2ade4e602a57b69ce18003111557",
-    "narHash": "sha256-FcWLntsLfdJzgBj+bZxgO7ChMbYgkmP21fp0S5RlFqc=",
-    "lastModified": 1798298083,
+    "rev": "cf0d9de03569c7c19d45c17d8ec2f3f64ed02d5d",
+    "narHash": "sha256-DVdAKTS35WCI7seRhqhkwYgJ3m/5EE0N0f9rtdCc9tQ=",
+    "lastModified": 1798538064,
     "public": true
   },
   "webshite": {

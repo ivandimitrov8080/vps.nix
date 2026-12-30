@@ -19,7 +19,7 @@ diff --git a/doc/release-notes/rl-2705.section.md b/doc/release-notes/rl-2705.se
 diff --git a/nixos/doc/manual/redirects.json b/nixos/doc/manual/redirects.json
 --- a/nixos/doc/manual/redirects.json
 +++ b/nixos/doc/manual/redirects.json
-@@ -1671,6 +1671,12 @@
+@@ -1689,6 +1689,12 @@
    "module-services-mautrix-signal-migrate-configuration": [
      "index.html#module-services-mautrix-signal-migrate-configuration"
    ],
@@ -35,7 +35,7 @@ diff --git a/nixos/doc/manual/redirects.json b/nixos/doc/manual/redirects.json
 diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manual/release-notes/rl-2705.section.md
 --- a/nixos/doc/manual/release-notes/rl-2705.section.md
 +++ b/nixos/doc/manual/release-notes/rl-2705.section.md
-@@ -107,6 +107,24 @@
+@@ -119,6 +119,24 @@
  
  - `matrix-conduit` now uses rocksdb as the default database backend when `system.stateVersion` is set to `"27.05"` or later. A manual migration is necessary if you used sqlite as the backend before.
  
@@ -63,7 +63,7 @@ diff --git a/nixos/doc/manual/release-notes/rl-2705.section.md b/nixos/doc/manua
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -860,11 +860,11 @@
+@@ -862,11 +862,11 @@
    ./services/matrix/matrix-alertmanager.nix
    ./services/matrix/matrix-authentication-service.nix
    ./services/matrix/maubot.nix
@@ -3853,7 +3853,7 @@ deleted file mode 100644
 diff --git a/nixos/tests/all-tests.nix b/nixos/tests/all-tests.nix
 --- a/nixos/tests/all-tests.nix
 +++ b/nixos/tests/all-tests.nix
-@@ -1137,6 +1137,9 @@
+@@ -1139,6 +1139,9 @@
    mautrix-discord = runTest ./matrix/mautrix-discord.nix;
    mautrix-meta-postgres = runTest ./matrix/mautrix-meta-postgres.nix;
    mautrix-meta-sqlite = runTest ./matrix/mautrix-meta-sqlite.nix;
