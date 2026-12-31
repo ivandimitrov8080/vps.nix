@@ -198,7 +198,7 @@ in
         };
         "nova.idimitrov.dev" = mkTlsHost {
           locations."/" = {
-            proxyPass = "http://10.0.0.2:3000";
+            proxyPass = "http://10.0.0.2:26969";
           };
         };
         "dav.idimitrov.dev" = tls // {
