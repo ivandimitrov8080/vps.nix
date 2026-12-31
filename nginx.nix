@@ -196,6 +196,14 @@ in
             proxyWebsockets = true;
           };
         };
+        "nova.idimitrov.dev" = mkTlsHost {
+          locations."/" = {
+            proxyPass = "http://10.0.0.2:3000";
+            extraConfig = ''
+              autoindex on;
+            '';
+          };
+        };
         "dav.idimitrov.dev" = tls // {
           locations."/" = {
             proxyPass = "http://127.0.0.1:5232/";
